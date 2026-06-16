@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>French Broad River · Section 10</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@400;600&family=Source+Code+Pro:wght@500&display=swap');
+
+  :root {
+    --river:        #2d6a8f;
+    --river-lt:     #4e9abf;
+    --river-dk:     #1a3f55;
+    --stone:        #f0ece4;
+    --bark:         #3b2e22;
+    --sand:         #c8b89a;
+    --rapid-orange: #d4621a;
+    --class1-col:   #e8a84a;
+    --class2-col:   #d4621a;
+    --scenic-col:   #2d6a8f;
+    --history-col:  #7a4f9a;
+    --access-col:   #5a7a47;
+    --putout-col:   #2a7a4a;
+    --town-col:     #b5651d;
+    --text:         #1e1812;
+    --text-lt:      #5a4f45;
+    --card-bg:      #faf8f5;
+    --border:       #ddd8ce;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Source Sans 3', sans-serif; background: var(--stone); color: var(--text); min-height: 100vh; }
+
+  /* TOPBAR */
+  #topbar { background: var(--river-dk); color: white; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; height: 52px; position: sticky; top: 0; z-index: 1000; gap: 12px; }
+  #topbar-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; white-space: nowrap; letter-spacing: 0.02em; flex-shrink: 0; }
+  #topbar-title span { color: var(--river-lt); font-size: 0.78rem; font-family: 'Source Code Pro', monospace; margin-left: 8px; letter-spacing: 0.06em; }
+  #topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  #gauge-btn { background: var(--river-lt); color: white; border: none; border-radius: 4px; padding: 6px 12px; font-family: 'Source Code Pro', monospace; font-size: 0.78rem; font-weight: 500; cursor: pointer; white-space: nowrap; letter-spacing: 0.04em; text-decoration: none; display: flex; align-items: center; gap: 5px; transition: background 0.15s; }
+  #gauge-btn:hover { background: var(--river); }
+  #gauge-guide-btn { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.45); border-radius: 4px; padding: 6px 10px; font-family: 'Source Code Pro', monospace; font-size: 0.78rem; font-weight: 500; cursor: pointer; white-space: nowrap; letter-spacing: 0.04em; display: flex; align-items: center; gap: 5px; transition: all 0.15s; }
+  #gauge-guide-btn:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.7); }
+  #gauge-guide-btn.open { background: rgba(255,255,255,0.15); border-color: white; }
+  #download-btn { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.45); border-radius: 4px; padding: 6px 10px; font-family: 'Source Code Pro', monospace; font-size: 0.78rem; font-weight: 500; cursor: pointer; white-space: nowrap; letter-spacing: 0.04em; display: flex; align-items: center; gap: 5px; transition: all 0.15s; }
+  #download-btn:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.7); }
+
+  /* GAUGE GUIDE PANEL */
+  #gauge-panel {
+    display: none;
+    background: var(--river-dk);
+    border-bottom: 2px solid var(--river);
+    padding: 16px 20px 18px;
+    position: relative;
+    z-index: 5;
+  }
+  #gauge-panel.open { display: block; }
+  #gauge-panel h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    color: white;
+    margin-bottom: 4px;
+  }
+  #gauge-panel .gauge-sub {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.68rem;
+    color: var(--sand);
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+  }
+  .gauge-levels { display: flex; flex-direction: column; gap: 5px; max-width: 680px; }
+  .gauge-row {
+    display: grid;
+    grid-template-columns: 130px 80px 1fr;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+  }
+  .gauge-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .gauge-bar {
+    height: 18px;
+    border-radius: 3px;
+    width: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+  }
+  .gauge-bar-label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: white;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    white-space: nowrap;
+  }
+  .gauge-cfs {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.72rem;
+    color: var(--sand);
+    white-space: nowrap;
+  }
+  .gauge-desc { font-size: 0.78rem; color: rgba(255,255,255,0.75); line-height: 1.4; }
+  .gauge-star { color: #f0d060; margin-left: 4px; }
+  .gauge-note {
+    margin-top: 12px;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    font-family: 'Source Code Pro', monospace;
+    letter-spacing: 0.04em;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 10px;
+  }
+  @media (max-width: 600px) {
+    .gauge-row { grid-template-columns: 110px 70px 1fr; font-size: 0.74rem; }
+    .gauge-desc { display: none; }
+    #gauge-panel { padding: 12px 14px 14px; }
+  }
+
+  /* MAP */
+  #map { width: 100%; height: 52vh; min-height: 320px; z-index: 1; }
+
+  /* FILTER BAR */
+  #filter-bar { background: var(--river-dk); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-bottom: 2px solid var(--river); }
+  .filter-label { font-size: 0.7rem; font-family: 'Source Code Pro', monospace; color: var(--sand); letter-spacing: 0.08em; text-transform: uppercase; margin-right: 2px; white-space: nowrap; }
+  .chip { display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; border: 1.5px solid transparent; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.15s; user-select: none; color: white; white-space: nowrap; }
+  .chip.active { opacity: 1; } .chip.inactive { opacity: 0.35; }
+  .chip-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .chip[data-cat="put-out"]  { border-color: var(--putout-col); }
+  .chip[data-cat="rapid"]    { border-color: var(--rapid-orange); }
+  .chip[data-cat="scenic"]   { border-color: var(--scenic-col); }
+  .chip[data-cat="history"]  { border-color: var(--history-col); }
+  .chip[data-cat="access"]   { border-color: var(--access-col); }
+  .chip[data-cat="town"]     { border-color: var(--town-col); }
+  .chip-dot[data-cat="put-out"]  { background: var(--putout-col); }
+  .chip-dot[data-cat="rapid"]    { background: var(--rapid-orange); }
+  .chip-dot[data-cat="scenic"]   { background: var(--scenic-col); }
+  .chip-dot[data-cat="history"]  { background: var(--history-col); }
+  .chip-dot[data-cat="access"]   { background: var(--access-col); }
+  .chip-dot[data-cat="town"]     { background: var(--town-col); }
+  .divider-v { width: 1px; height: 20px; background: rgba(255,255,255,0.2); margin: 0 2px; flex-shrink: 0; }
+  .diff-chip { padding: 4px 10px; border-radius: 20px; border: 1.5px solid transparent; font-size: 0.75rem; font-family: 'Source Code Pro', monospace; font-weight: 500; cursor: pointer; transition: all 0.15s; color: white; white-space: nowrap; }
+  .diff-chip[data-diff="I"]  { border-color: var(--class1-col); }
+  .diff-chip[data-diff="II"] { border-color: var(--class2-col); }
+  .diff-chip.active { opacity: 1; } .diff-chip.inactive { opacity: 0.35; }
+  .ctrl-btn { padding: 4px 10px; border-radius: 20px; border: 1.5px solid rgba(255,255,255,0.35); background: transparent; color: rgba(255,255,255,0.75); font-size: 0.72rem; font-family: 'Source Code Pro', monospace; font-weight: 500; cursor: pointer; transition: all 0.15s; white-space: nowrap; letter-spacing: 0.04em; }
+  .ctrl-btn:hover { background: rgba(255,255,255,0.12); color: white; border-color: rgba(255,255,255,0.6); }
+
+  /* CONTENT */
+  #content { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+  .section-header { display: flex; align-items: baseline; gap: 10px; margin: 28px 0 14px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
+  .section-header h2 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--river-dk); }
+  .section-header .mi { font-family: 'Source Code Pro', monospace; font-size: 0.72rem; color: var(--text-lt); letter-spacing: 0.06em; }
+
+  /* CARDS */
+  .segment-card { background: var(--card-bg); border: 1px solid var(--border); border-left: 4px solid var(--border); border-radius: 6px; margin-bottom: 12px; padding: 14px 16px; transition: border-color 0.15s, box-shadow 0.15s; }
+  .segment-card.cat-put-out  { border-left-color: var(--putout-col); }
+  .segment-card.cat-rapid    { border-left-color: var(--rapid-orange); }
+  .segment-card.cat-scenic   { border-left-color: var(--scenic-col); }
+  .segment-card.cat-history  { border-left-color: var(--history-col); }
+  .segment-card.cat-access   { border-left-color: var(--access-col); }
+  .segment-card.cat-town     { border-left-color: var(--town-col); }
+  .segment-card.highlight { box-shadow: 0 0 0 2px var(--river-lt), 0 3px 12px rgba(0,0,0,0.15); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-name { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--bark); flex: 1; }
+  .card-meta { display: flex; gap: 6px; align-items: center; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+  .badge { font-family: 'Source Code Pro', monospace; font-size: 0.68rem; font-weight: 500; padding: 2px 7px; border-radius: 3px; letter-spacing: 0.04em; }
+  .badge-mi     { background: var(--stone); color: var(--text-lt); border: 1px solid var(--border); }
+  .badge-class1 { background: #fff4e0; color: #9a6400; border: 1px solid var(--class1-col); }
+  .badge-class2 { background: #fde8d8; color: #8a3000; border: 1px solid var(--class2-col); }
+  .badge-town   { background: #fdf0e4; color: #7a3c0a; border: 1px solid var(--town-col); font-size: 0.65rem; }
+  .map-pin-btn { background: none; border: 1px solid var(--border); border-radius: 4px; color: var(--river); font-size: 0.7rem; padding: 2px 7px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .map-pin-btn:hover { background: var(--river); color: white; border-color: var(--river); }
+  .card-desc { margin-top: 8px; font-size: 0.88rem; color: var(--text-lt); line-height: 1.55; }
+  .card-nav { margin-top: 8px; padding: 8px 10px; background: #f0ece4; border-left: 3px solid var(--river-lt); border-radius: 0 4px 4px 0; font-size: 0.84rem; color: var(--text); line-height: 1.5; }
+  .nav-label { font-family: 'Source Code Pro', monospace; font-size: 0.68rem; color: var(--river-dk); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 3px; }
+
+  /* OVERVIEW */
+  #overview-card { background: var(--river-dk); color: white; border-radius: 6px; padding: 18px 20px; margin-bottom: 4px; }
+  #overview-card h1 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 6px; }
+  .river-name { font-family: 'Source Code Pro', monospace; font-size: 0.75rem; color: var(--river-lt); letter-spacing: 0.1em; margin-bottom: 12px; }
+  .overview-stats { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; }
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stat-val { font-family: 'Source Code Pro', monospace; font-size: 1rem; font-weight: 500; color: white; }
+  .stat-label { font-size: 0.7rem; color: var(--sand); letter-spacing: 0.05em; text-transform: uppercase; }
+
+  /* POPUP */
+  .popup-name { font-family: 'Playfair Display', serif; font-size: 0.95rem; color: var(--bark); margin-bottom: 3px; }
+  .popup-mi { font-family: 'Source Code Pro', monospace; font-size: 0.68rem; color: var(--text-lt); margin-bottom: 6px; }
+  .popup-desc { font-size: 0.81rem; color: var(--text-lt); line-height: 1.4; margin-bottom: 6px; }
+  .popup-jump { display: inline-block; margin-top: 2px; padding: 3px 9px; background: var(--river-dk); color: white; border-radius: 4px; font-size: 0.72rem; font-family: 'Source Code Pro', monospace; cursor: pointer; border: none; letter-spacing: 0.04em; transition: background 0.15s; }
+  .popup-jump:hover { background: var(--river); }
+  .leaflet-popup-content-wrapper { border-radius: 6px; box-shadow: 0 3px 12px rgba(0,0,0,0.2); }
+  .leaflet-popup-content { margin: 12px 14px; }
+
+  @media (max-width: 600px) {
+    #topbar-title span { display: none; }
+    #map { height: 44vh; }
+    #gauge-guide-btn { font-size: 0.7rem; padding: 5px 7px; }
+  }
+</style>
+</head>
+<body class="">
+
+<div id="topbar">
+  <div id="topbar-title">French Broad <span>SECTION 10 · HOT SPRINGS → PAINT ROCK</span></div>
+  <div id="topbar-right">
+    <button id="gauge-guide-btn" title="River level guide">▦ LEVEL GUIDE</button>
+    <a id="gauge-btn" href="https://waterdata.usgs.gov/nwis/uv?site_no=03454500" target="_blank">◎ USGS GAUGE</a>
+    <button id="download-btn" title="Download for offline use">⬇ SAVE</button>
+  </div>
+</div>
+
+<div id="gauge-panel">
+  <h3>River Level Guide · USGS Hot Springs Gauge</h3>
+  <div class="gauge-sub">SITE 03454500 · SECTION 10: HOT SPRINGS → WOLF CREEK</div>
+  <div class="gauge-levels">
+
+    <div class="gauge-row">
+      <div class="gauge-cfs">&lt; 800 cfs / ~1.5 ft</div>
+      <div class="gauge-bar" style="background:#7a3a10;">
+        <span class="gauge-bar-label">TOO LOW</span>
+      </div>
+      <div class="gauge-desc">Significant dragging on shoals. Lower Brush Creek becomes a rocky obstacle. Not recommended.</div>
+    </div>
+
+    <div class="gauge-row">
+      <div class="gauge-cfs">800–1,200 cfs / ~1.8–2.2 ft</div>
+      <div class="gauge-bar" style="background:#c47a1e;">
+        <span class="gauge-bar-label">MARGINAL</span>
+      </div>
+      <div class="gauge-desc">Runnable but scrappy. Rock gardens, tight lines on rapids. Experienced paddlers only at low end.</div>
+    </div>
+
+    <div class="gauge-row">
+      <div class="gauge-cfs">1,200–2,000 cfs / ~2.2–3.0 ft</div>
+      <div class="gauge-bar" style="background:#4a8a3a;">
+        <span class="gauge-bar-label">GOOD</span>
+      </div>
+      <div class="gauge-desc">Comfortable float. All rapids clean with clear lines. Beaches accessible. Paint Rock camp usable.</div>
+    </div>
+
+    <div class="gauge-row">
+      <div class="gauge-cfs">2,000–3,000 cfs / ~3.0–3.8 ft</div>
+      <div class="gauge-bar" style="background:#2a7a2a;">
+        <span class="gauge-bar-label">IDEAL ★</span>
+      </div>
+      <div class="gauge-desc">Sweet spot. Wave trains on all rapids, flatwater moves well. Awetstate floated at 2,800 cfs. Paint Rock camp good below 3,000.</div>
+    </div>
+
+    <div class="gauge-row">
+      <div class="gauge-cfs">3,000–4,500 cfs / ~3.8–5.5 ft</div>
+      <div class="gauge-bar" style="background:#b06000;">
+        <span class="gauge-bar-label">HIGH</span>
+      </div>
+      <div class="gauge-desc">Holes forming at Briggs Falls and Lower Brush Creek. Pushy throughout. Experienced paddlers only. Paint Rock beach submerged.</div>
+    </div>
+
+    <div class="gauge-row">
+      <div class="gauge-cfs">4,500+ cfs / ~5.5 ft+</div>
+      <div class="gauge-bar" style="background:#b03020;">
+        <span class="gauge-bar-label">AVOID</span>
+      </div>
+      <div class="gauge-desc">Rapidly increasing hazards. Dangerous strainers, eddies washing out. Do not float without expert whitewater experience.</div>
+    </div>
+
+    <div class="gauge-row">
+      <div class="gauge-cfs">10 ft gauge height</div>
+      <div class="gauge-bar" style="background:#6a0000;">
+        <span class="gauge-bar-label">FLOOD STAGE</span>
+      </div>
+      <div class="gauge-desc">Official NOAA flood stage. Do not enter the river. Major flooding above 21 ft.</div>
+    </div>
+
+  </div>
+  <div class="gauge-note">
+    ★ Levels are guidelines from local paddlers and outfitters (FBPT, awetstate.com). Your skill level and watercraft affect safe operating range. Always check upstream weather before launching. CFS/gauge height correlations are approximate — verify both on the USGS page.
+  </div>
+</div>
+
+<div id="map" class="leaflet-container leaflet-touch leaflet-fade-anim leaflet-grab leaflet-touch-drag leaflet-touch-zoom" style="position: relative; outline-style: none;" tabindex="0"><div class="leaflet-pane leaflet-map-pane" style="transform: translate3d(-3911px, -2769.61px, 0px);"><div class="leaflet-pane leaflet-tile-pane"><div class="leaflet-layer " style="z-index: 1; opacity: 1;"><div class="leaflet-tile-container leaflet-zoom-animated" style="z-index: 18; transform: translate3d(-13938px, -7797px, 0px) scale(2);"></div><div class="leaflet-tile-container leaflet-zoom-animated" style="z-index: 19; transform: translate3d(-4646px, -2599px, 0px) scale(1);"><img alt="" src="https://c.basemaps.cartocdn.com/rastertiles/voyager/13/2209/3217.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9076px, 5114px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/rastertiles/voyager/13/2210/3217.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9332px, 5114px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/rastertiles/voyager/13/2209/3216.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9076px, 4858px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/rastertiles/voyager/13/2210/3216.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9332px, 4858px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/rastertiles/voyager/13/2209/3218.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9076px, 5370px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/rastertiles/voyager/13/2210/3218.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9332px, 5370px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/rastertiles/voyager/13/2208/3217.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8820px, 5114px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/rastertiles/voyager/13/2211/3217.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9588px, 5114px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/rastertiles/voyager/13/2208/3216.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8820px, 4858px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/rastertiles/voyager/13/2211/3216.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9588px, 4858px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/rastertiles/voyager/13/2208/3218.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8820px, 5370px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/rastertiles/voyager/13/2211/3218.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9588px, 5370px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/rastertiles/voyager/13/2207/3217.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8564px, 5114px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/rastertiles/voyager/13/2212/3217.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9844px, 5114px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/rastertiles/voyager/13/2207/3216.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8564px, 4858px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/rastertiles/voyager/13/2212/3216.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9844px, 4858px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/rastertiles/voyager/13/2207/3218.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8564px, 5370px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/rastertiles/voyager/13/2212/3218.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9844px, 5370px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/rastertiles/voyager/13/2206/3217.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8308px, 5114px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/rastertiles/voyager/13/2213/3217.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(10100px, 5114px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/rastertiles/voyager/13/2206/3216.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8308px, 4858px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/rastertiles/voyager/13/2213/3216.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(10100px, 4858px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/rastertiles/voyager/13/2206/3218.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8308px, 5370px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/rastertiles/voyager/13/2213/3218.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(10100px, 5370px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/rastertiles/voyager/13/2209/3219.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9076px, 5626px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/rastertiles/voyager/13/2210/3219.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9332px, 5626px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/rastertiles/voyager/13/2209/3220.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9076px, 5882px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/rastertiles/voyager/13/2210/3220.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9332px, 5882px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/rastertiles/voyager/13/2208/3219.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8820px, 5626px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/rastertiles/voyager/13/2211/3219.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9588px, 5626px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/rastertiles/voyager/13/2208/3220.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8820px, 5882px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/rastertiles/voyager/13/2211/3220.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9588px, 5882px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/rastertiles/voyager/13/2207/3219.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8564px, 5626px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/rastertiles/voyager/13/2212/3219.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9844px, 5626px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/rastertiles/voyager/13/2207/3220.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8564px, 5882px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/rastertiles/voyager/13/2212/3220.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(9844px, 5882px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/rastertiles/voyager/13/2206/3219.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8308px, 5626px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/rastertiles/voyager/13/2213/3219.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(10100px, 5626px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/rastertiles/voyager/13/2206/3220.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(8308px, 5882px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/rastertiles/voyager/13/2213/3220.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(10100px, 5882px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/rastertiles/voyager/13/2214/3219.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(10356px, 5626px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/rastertiles/voyager/13/2214/3218.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(10356px, 5370px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/rastertiles/voyager/13/2214/3220.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(10356px, 5882px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/rastertiles/voyager/13/2214/3217.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(10356px, 5114px, 0px); opacity: 1;"></div></div></div><div class="leaflet-pane leaflet-overlay-pane"></div><div class="leaflet-pane leaflet-shadow-pane"></div><div class="leaflet-pane leaflet-marker-pane"><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(5029px, 3255px, 0px); z-index: 3255;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#2a7a4a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(5026px, 3260px, 0px); z-index: 3260;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#e8a84a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(5024px, 3251px, 0px); z-index: 3251;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#2d6a8f" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(5032px, 3247px, 0px); z-index: 3247;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#2d6a8f" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4985px, 3210px, 0px); z-index: 3210;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#d4621a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4913px, 3193px, 0px); z-index: 3193;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#2d6a8f" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4854px, 3125px, 0px); z-index: 3125;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#2d6a8f" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4751px, 3048px, 0px); z-index: 3048;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#d4621a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4726px, 3059px, 0px); z-index: 3059;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#2a7a4a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4720px, 3067px, 0px); z-index: 3067;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#e8a84a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4638px, 2955px, 0px); z-index: 2955;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#5a7a47" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4581px, 2882px, 0px); z-index: 2882;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#2a7a4a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4521px, 2894px, 0px); z-index: 2894;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#e8a84a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4580px, 2881px, 0px); z-index: 2881;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#7a4f9a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4571px, 2894px, 0px); z-index: 2894;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#5a7a47" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4551px, 2895px, 0px); z-index: 2895;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#2a7a4a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4533px, 2927px, 0px); z-index: 2927;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#d4621a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4530px, 2985px, 0px); z-index: 2985;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#5a7a47" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4480px, 2930px, 0px); z-index: 2930;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#d4621a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4421px, 2910px, 0px); z-index: 2910;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#e8a84a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4399px, 2919px, 0px); z-index: 2919;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#d4621a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4387px, 2945px, 0px); z-index: 2945;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#d4621a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4207px, 3044px, 0px); z-index: 3044;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#2a7a4a" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4995px, 3254px, 0px); z-index: 3254;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#b5651d" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(5002px, 3272px, 0px); z-index: 3272;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#b5651d" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4988px, 3262px, 0px); z-index: 3262;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#b5651d" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4991px, 3263px, 0px); z-index: 3263;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#b5651d" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4989px, 3261px, 0px); z-index: 3261;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#b5651d" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4995px, 3259px, 0px); z-index: 3259;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#b5651d" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4990px, 3263px, 0px); z-index: 3263;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#b5651d" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(5008px, 3281px, 0px); z-index: 3281;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#b5651d" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(5004px, 3273px, 0px); z-index: 3273;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#b5651d" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(5011px, 3252px, 0px); z-index: 3252;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#b5651d" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive" style="margin-left: -13px; margin-top: -34px; width: 26px; height: 34px; transform: translate3d(4609px, 2924px, 0px); z-index: 2924;" tabindex="0" role="button"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="#b5651d" stroke="white" stroke-width="2"></path>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"></circle>
+  </svg></div></div><div class="leaflet-pane leaflet-tooltip-pane"></div><div class="leaflet-pane leaflet-popup-pane"></div><div class="leaflet-proxy leaflet-zoom-animated" style="transform: translate3d(565945px, 824046px, 0px) scale(4096);"></div></div><div class="leaflet-control-container"><div class="leaflet-top leaflet-left"><div class="leaflet-control-zoom leaflet-bar leaflet-control"><a class="leaflet-control-zoom-in" href="#" title="Zoom in" role="button" aria-label="Zoom in" aria-disabled="false"><span aria-hidden="true">+</span></a><a class="leaflet-control-zoom-out" href="#" title="Zoom out" role="button" aria-label="Zoom out" aria-disabled="false"><span aria-hidden="true">−</span></a></div></div><div class="leaflet-top leaflet-right"></div><div class="leaflet-bottom leaflet-left"></div><div class="leaflet-bottom leaflet-right"><div class="leaflet-control-attribution leaflet-control"><a href="https://leafletjs.com" title="A JavaScript library for interactive maps"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8" class="leaflet-attribution-flag"><path fill="#4C7BE1" d="M0 0h12v4H0z"></path><path fill="#FFD500" d="M0 4h12v3H0z"></path><path fill="#E0BC00" d="M0 7h12v1H0z"></path></svg> Leaflet</a> <span aria-hidden="true">|</span> © OpenStreetMap contributors © CARTO</div></div></div></div>
+
+<div id="filter-bar">
+  <span class="filter-label">Show:</span>
+  <div class="chip active" data-cat="put-out">  <span class="chip-dot" data-cat="put-out"></span>Put-in/Out</div>
+  <div class="chip active" data-cat="rapid">    <span class="chip-dot" data-cat="rapid"></span>Rapids</div>
+  <div class="chip active" data-cat="scenic">   <span class="chip-dot" data-cat="scenic"></span>Scenic</div>
+  <div class="chip active" data-cat="history">  <span class="chip-dot" data-cat="history"></span>History</div>
+  <div class="chip active" data-cat="access">   <span class="chip-dot" data-cat="access"></span>Camp/Access</div>
+  <div class="chip active" data-cat="town">     <span class="chip-dot" data-cat="town"></span>Hot Springs Town</div>
+  <div class="divider-v"></div>
+  <span class="filter-label">Class:</span>
+  <div class="diff-chip active" data-diff="I">I</div>
+  <div class="diff-chip active" data-diff="II">II</div>
+  <div class="divider-v"></div>
+  <button class="ctrl-btn" id="show-all-btn">Show All</button>
+  <button class="ctrl-btn" id="clear-all-btn">Clear All</button>
+</div>
+
+<div id="content">
+  <div id="overview-card">
+    <div class="river-name">TAH-KEE-OS-TEE · "RACING WATERS"</div>
+    <h1>Section 10 · French Broad River</h1>
+    <p style="font-size:0.85rem;color:var(--sand);line-height:1.5;margin-top:4px;">
+      One of the world's oldest rivers, predating the Appalachian Mountains themselves. Section 10 flows northwest from the AT trail town of Hot Springs to the ancient pictograph cliffs at Paint Rock on the NC/TN border — moving flatwater punctuated by Class I–II rapids, remote mountain scenery, and 5,000 years of history at the endpoint.
+    </p>
+    <div class="overview-stats">
+      <div class="stat"><span class="stat-val">~7 mi</span><span class="stat-label">Hot Springs → Paint Rock</span></div>
+      <div class="stat"><span class="stat-val">Class I–II</span><span class="stat-label">Difficulty</span></div>
+      <div class="stat"><span class="stat-val">1,000+ cfs</span><span class="stat-label">Min Runnable</span></div>
+      <div class="stat"><span class="stat-val">Full Day</span><span class="stat-label">Typical Float</span></div>
+      <div class="stat"><span class="stat-val">Year-round</span><span class="stat-label">Season</span></div>
+    </div>
+  </div>
+  <div id="segment-list"><div class="section-header"><h2>Hot Springs</h2><span class="mi">Mi 0.0 – 1.0</span></div><div class="segment-card cat-put-out" id="card-p01">
+      <div class="card-top">
+        <div class="card-name">NOC Hot Springs Put-in</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 0.0</span>
+          <button class="map-pin-btn" data-id="p01">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">The main put-in for Section 10 at the Nantahala Outdoor Center river access, directly under the US-25/70 bridge in downtown Hot Springs. The Appalachian Trail crosses the river here. Parking available on river left (west bank).</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>From Bridge St, the NOC access and parking are on the north side just before the bridge. Carry boats down to the ramp under the bridge. Bridge St. Riffle begins immediately downstream of the pylons.</div></div><div class="segment-card cat-rapid" id="card-p02">
+      <div class="card-top">
+        <div class="card-name">Bridge St. Riffle</div>
+        <div class="card-meta">
+          <span class="badge badge-class1">Class I</span><span class="badge badge-mi">Mi 0.0</span>
+          <button class="map-pin-btn" data-id="p02">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A small riffle directly under the US-25/70 bridge at the put-in. The first feature you'll encounter, right at launch.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Choose a channel and avoid the bridge pylons. Multiple lines — pick one before you're committed under the bridge.</div></div><div class="segment-card cat-scenic" id="card-p03">
+      <div class="card-top">
+        <div class="card-name">Spring Creek Confluence</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 0.1</span>
+          <button class="map-pin-btn" data-id="p03">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">Spring Creek enters the French Broad right at Hot Springs, just upstream of the bridge. The geothermal hot springs flow through this creek — the confluence carries a faint mineral warmth in colder months. The town is named for these springs, known to the Cherokee for centuries.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>On river right (east bank) just above the put-in bridge. Visible from the water as a side channel. The Hot Springs Resort &amp; Spa mineral baths draw from this same source.</div></div><div class="segment-card cat-scenic" id="card-p04">
+      <div class="card-top">
+        <div class="card-name">Lover's Leap Overlook</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 0.1</span>
+          <button class="map-pin-btn" data-id="p04">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A rocky bluff high above the east bank on the Appalachian Trail, offering panoramic views down the French Broad valley. A Cherokee legend gives the promontory its name. Three rocky overlooks are accessible via steep switchbacks from the riverbank. Visible as a dramatic cliff face from the water shortly after launch.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Look up river left (east bank) shortly after launching — the cliff rises sharply above the treetops. Not accessible from the water. The AT climbs from the riverbank via switchbacks.</div></div><div class="segment-card cat-rapid" id="card-p05">
+      <div class="card-top">
+        <div class="card-name">Hot Springs Riffle</div>
+        <div class="card-meta">
+          <span class="badge badge-class2">Class II</span><span class="badge badge-mi">Mi 0.5</span>
+          <button class="map-pin-btn" data-id="p05">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">The first real rapid below town. As the river bends left, the main current pushes against the right wall, creating eddy lines and boily water. Visible from River Road as you drove the shuttle.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Stay left of center to avoid the wall. The eddy lines are the main challenge — punch through decisively or ferry across early. At higher flows the wall hit becomes more aggressive.</div></div><div class="section-header"><h2>Upper Flatwater</h2><span class="mi">Mi 1.0 – 4.5</span></div><div class="segment-card cat-scenic" id="card-p06">
+      <div class="card-top">
+        <div class="card-name">Flatwater Meadows</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 2.0</span>
+          <button class="map-pin-btn" data-id="p06">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A long stretch of moving flatwater where the river widens through open mountain valley. Walls rise steeply on both sides. Prime fishing water — walleye, smallmouth bass, and the occasional musky in the eddies. Look for osprey, great blue heron, and kingfisher throughout. Some of the most remote-feeling paddling on the section.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Drift and take it in. Current moves you without effort at most flows. Work the eddies along the banks for smallmouth. Walleye are common here — don't be surprised by a 40"+ musky following a lure in.</div></div><div class="segment-card cat-scenic" id="card-p07">
+      <div class="card-top">
+        <div class="card-name">Fishing Flats</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 3.0</span>
+          <button class="map-pin-btn" data-id="p07">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">The broad, slow bends through the middle flatwater section are among the best fishing on Section 10. Walleye and smallmouth hold in the deeper pools on river bends. Musky are occasionally hooked while bass fishing. Bank fishing is limited by the steep terrain — boat access is the advantage here.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Slow down and fish the inside bends and rock eddies. The river is wide enough that long casts across the river can reach holding water on the far bank. Walleye are most active in low-light conditions.</div></div><div class="segment-card cat-rapid" id="card-p08">
+      <div class="card-top">
+        <div class="card-name">Murray Branch Upper Shoal</div>
+        <div class="card-meta">
+          <span class="badge badge-class2">Class II</span><span class="badge badge-mi">Mi 4.0</span>
+          <button class="map-pin-btn" data-id="p08">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A more complex shallow shoal with converging currents, boils, and eddy lines. The river braids across a wide rocky bed. Visible from River Road as you drove shuttle.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Best line right of center, heading right. Converging currents can push you sideways — read it from above and commit to a line. Murray Branch Recreation Area is visible on river left just downstream.</div></div><div class="segment-card cat-put-out" id="card-p09">
+      <div class="card-top">
+        <div class="card-name">Murray Branch Recreation Area</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 4.3</span>
+          <button class="map-pin-btn" data-id="p09">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">An established USFS river access point about 4 miles from Hot Springs. A good take-out for a shorter float or a mid-trip put-in that skips the long flatwater above. Picnic shelter, accessible fishing pier, restrooms (seasonal).</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>River left (west bank). Look for the concrete ramp and picnic shelter. Good gut-check point before committing to the lower section. From here to Paint Rock is where the real action begins.</div></div><div class="segment-card cat-rapid" id="card-p10">
+      <div class="card-top">
+        <div class="card-name">Murray Branch Lower Shoal</div>
+        <div class="card-meta">
+          <span class="badge badge-class1">Class I</span><span class="badge badge-mi">Mi 4.4</span>
+          <button class="map-pin-btn" data-id="p10">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A shallow shoal rapid immediately below the Murray Branch access point. More straightforward than the upper shoal.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Best run down the right. Open at most levels — watch the shallows at low water.</div></div><div class="section-header"><h2>Paint Rock Approach</h2><span class="mi">Mi 4.5 – 7.5</span></div><div class="segment-card cat-access" id="card-p11">
+      <div class="card-top">
+        <div class="card-name">Huff Island Dispersed Camp</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 5.5</span>
+          <button class="map-pin-btn" data-id="p11">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A large island splits the river. This is an official French Broad Paddle Trail dispersed camping site. At the downstream tip is a small beach — a good lunch or rest stop. Occupied on summer weekends.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Either channel around the island works. The camp is on the island itself. The tip beach is visible from the water. On the 2023 overnight trip, the beach at the tip was occupied — continuing downstream to camp across from Paint Rock is a good backup.</div></div><div class="segment-card cat-put-out" id="card-p12">
+      <div class="card-top">
+        <div class="card-name">Paint Rock Creek Rd. Put-in</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 6.8</span>
+          <button class="map-pin-btn" data-id="p12">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">The standard put-in for the most active stretch. River right where Paint Rock Road turns sharply away from the French Broad. Room for a handful of cars. Mountain biking access from here as well. This marks the start of the Paint Rock canyon.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>River right where the road bends sharply away. Park in the pull-off before the curve. Put in here to skip ~6 miles of flatwater and arrive directly at the canyon. 6.4 miles from Hot Springs via River Road.</div></div><div class="segment-card cat-rapid" id="card-p13">
+      <div class="card-top">
+        <div class="card-name">Paint Rock Bluff Rapid</div>
+        <div class="card-meta">
+          <span class="badge badge-class1">Class I</span><span class="badge badge-mi">Mi 7.3</span>
+          <button class="map-pin-btn" data-id="p13">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A small riffle that carries you into the spectacular Paint Rock bluffs. The gorge walls close in dramatically here. Multiple clean lines available.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Left or right of center rocks — many options. A relaxed Class I that delivers you into the canyon. Slow down and look up.</div></div><div class="segment-card cat-history" id="card-p14">
+      <div class="card-top">
+        <div class="card-name">Paint Rock Pictographs</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 7.4</span>
+          <button class="map-pin-btn" data-id="p14">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A 107-foot cliff face straddling the NC/TN state line, painted with alternating red and yellow rectilinear designs approximately 5,000 years ago by the Cherokee Paint Clan during the Archaic Period. Believed to mark a stopping point on pilgrimages to the healing hot springs downstream. First documented by European surveyor John Strother in 1799, who noted campfire soot was already obscuring the designs. The French Broad crosses into Tennessee at this point.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>River left (north/east bank) — the cliff rises directly from the waterline. Pictographs are high on the face under a slight overhang. Drift and look carefully; they take a sharp eye against the smoke-darkened stone. Pull to the bank on the left for a closer look.</div></div><div class="segment-card cat-access" id="card-p15">
+      <div class="card-top">
+        <div class="card-name">Paint Rock Camp / Beach</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 7.4</span>
+          <button class="map-pin-btn" data-id="p15">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A small beach and primitive camping spot just below the bluffs, directly across from Paint Rock. Best at flows below 3,000 cfs. At 2,000 cfs there's room for two 4-person tents on a slight rise plus a larger spot further in — bring loppers for the overgrown areas. A remarkable overnight location in a spectacular canyon setting.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>River left, just below the pictograph cliff. Beach visible from the water. At higher flows the beach shrinks. The 2023 overnight trip camped here after finding Huff Island occupied — a cool spot in a cool location.</div></div><div class="segment-card cat-put-out" id="card-p16">
+      <div class="card-top">
+        <div class="card-name">Paint Rock Take-out</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 7.5</span>
+          <button class="map-pin-btn" data-id="p16">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">The primary take-out for the Hot Springs → Paint Rock float. Parking pull-offs along River Road on the west bank where the road runs tight alongside the water, just below the bluffs. Several pull-off spots available.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>River right (west bank) where River Road runs close to the water below the bluffs. Look for pull-offs — have your shuttle vehicle waiting here. If you can hear whitewater (Railroad Ledge), you've gone slightly too far.</div></div><div class="section-header"><h2>Lower Section (TN)</h2><span class="mi">Mi 7.5 – 13.0</span></div><div class="segment-card cat-rapid" id="card-p17">
+      <div class="card-top">
+        <div class="card-name">Railroad Ledge</div>
+        <div class="card-meta">
+          <span class="badge badge-class2">Class II</span><span class="badge badge-mi">Mi 7.7</span>
+          <button class="map-pin-btn" data-id="p17">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A nearly river-wide rocky ledge directly under a railroad trestle, just past the NC/TN border. One of the most distinctive features of the lower section — the trestle creates a visual frame over the rapid.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Windows throughout the ledge for clean lines. Far left against the shore avoids the ledge for an easy exit. Center and right run the features. Watch your paddle height under the trestle overhead.</div></div><div class="segment-card cat-access" id="card-p18">
+      <div class="card-top">
+        <div class="card-name">Weaver's Bend Dispersed Camp</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 8.6</span>
+          <button class="map-pin-btn" data-id="p18">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">An official French Broad Paddle Trail dispersed camping site at Weaver's Bend in Cherokee National Forest (Tennessee side). The most reliable overnight stop on the section, with established fire ring and clearing. The broad meander gives one of the most sweeping river views on the lower float.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>River left at the prominent bend. Look for the clearing and fire ring. Cherokee National Forest — pack everything out. Multiple spots across the bend; the first downstream is most established.</div></div><div class="segment-card cat-rapid" id="card-p19">
+      <div class="card-top">
+        <div class="card-name">Island Falls</div>
+        <div class="card-meta">
+          <span class="badge badge-class2">Class II</span><span class="badge badge-mi">Mi 9.6</span>
+          <button class="map-pin-btn" data-id="p19">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">First of the three major rapids on the lower Tennessee section. The river splits around a central island formed by a large rock pile. Right side is rocky and shallow. Left side offers two channels — far left shore is easier; the channel beside the island drops into a wave train.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Stay left. Far left of the island is the mellow Class I line. Channel next to the island has a steeper ramp into a short wave train. Avoid right at lower flows (rocky, shallow). River reconverges around a second island downstream — either side fine.</div></div><div class="segment-card cat-rapid" id="card-p20">
+      <div class="card-top">
+        <div class="card-name">Upper Brush Creek</div>
+        <div class="card-meta">
+          <span class="badge badge-class1">Class I</span><span class="badge badge-mi">Mi 10.2</span>
+          <button class="map-pin-btn" data-id="p20">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A straightforward rapid below Brush Creek's confluence with the French Broad. Multiple workable lines, more forgiving than Lower Brush Creek immediately downstream.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Far left is the mellow Class I line. Center has more action and splashy waves. Good warm-up for Lower Brush Creek — keep momentum and eyes ahead.</div></div><div class="segment-card cat-rapid" id="card-p21">
+      <div class="card-top">
+        <div class="card-name">Lower Brush Creek</div>
+        <div class="card-meta">
+          <span class="badge badge-class2">Class II</span><span class="badge badge-mi">Mi 10.3</span>
+          <button class="map-pin-btn" data-id="p21">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">The most technical rapid on the section. A challenging rock fence at the exit demands an attentive line. Can be pushed to Class II+ or III- by running the left side through several holes. The exit rock fence is the crux regardless of entry line.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Start right — easier entry, avoids the holes on the left. Once past the upper section, work LEFT early for the exit slot through the rock fence. Current deflects hard through a swirly slot — give yourself time to make the move. Do NOT swim above the rock fence. Scoutable from river left before entry.</div></div><div class="segment-card cat-rapid" id="card-p22">
+      <div class="card-top">
+        <div class="card-name">Briggs Falls</div>
+        <div class="card-meta">
+          <span class="badge badge-class2">Class II</span><span class="badge badge-mi">Mi 10.7</span>
+          <button class="map-pin-btn" data-id="p22">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">The biggest ledge on the section and the final major rapid. Multiple lines from Class I+ to Class II depending on route and level. At high flows, holes form center and right. The most visually dramatic rapid on the float.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Far left offers a Class I+ route around the main ledge. Left of center finds a tongue into splashy waves — the standard fun line. Center has the steepest drop. At flows above 3,000 cfs, scout from river left. Flatwater to Wolf Creek after this.</div></div><div class="segment-card cat-put-out" id="card-p23">
+      <div class="card-top">
+        <div class="card-name">Wolf Creek Take-out (TN)</div>
+        <div class="card-meta">
+          <span class="badge badge-mi">Mi 12.9</span>
+          <button class="map-pin-btn" data-id="p23">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">The main Tennessee-side take-out at the official FBPT boat ramp just below the Wolf Creek Bridge on TN-70. Established ramp with dirt parking. Good option if extending the float into Tennessee for a longer day or overnight trip.</div>
+      <div class="card-nav"><div class="nav-label">Navigation</div>Look for a shallow island just above the take-out — take the small channel to the right of the island to reach the ramp on river left. From Newport TN, take US-25S/70E for 15.4 miles past Del Rio — just before Wolf Creek, the bridge is overhead and the ramp is 0.1 mi before it.</div></div><div class="section-header"><h2>Hot Springs Town</h2><span class="mi">Food · Supplies · Camping</span></div><div class="segment-card cat-town" id="card-t01" style="">
+      <div class="card-top">
+        <div class="card-name">Big Pillow Brewing</div>
+        <div class="card-meta">
+          <span class="badge badge-town">Brewery</span>
+          <button class="map-pin-btn" data-id="t01">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">Hot Springs' first craft brewery, now partnered with Grey Eagle Taqueria for food — tacos, nachos, homemade chips. Outdoor seating with a stage for regular live music (bluegrass to indie). Dog-friendly. THE post-float beer stop in town.</div>
+      <div class="card-nav"><div class="nav-label">Details</div>Downtown Hot Springs, walkable from the put-in. Hours: Tue–Thu 12–9pm, Fri–Sat 12–10pm, Sun 12–9pm, closed Monday. Check social media for live music schedule.</div></div><div class="segment-card cat-town" id="card-t02" style="">
+      <div class="card-top">
+        <div class="card-name">Smoky Mountain Diner</div>
+        <div class="card-meta">
+          <span class="badge badge-town">Diner</span>
+          <button class="map-pin-btn" data-id="t02">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A classic Appalachian diner, beloved by AT hikers and locals alike. Breakfast and lunch staples — biscuits, eggs, burgers, daily specials. Cheap, filling, and reliably good. The obvious pre-float breakfast spot.</div>
+      <div class="card-nav"><div class="nav-label">Details</div>On Bridge St, walking distance from the NOC put-in. Opens early. Cash-friendly. No-frills atmosphere — exactly what you want before a day on the water.</div></div><div class="segment-card cat-town" id="card-t03" style="">
+      <div class="card-top">
+        <div class="card-name">Vinyl Pies</div>
+        <div class="card-meta">
+          <span class="badge badge-town">Pizza</span>
+          <button class="map-pin-btn" data-id="t03">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A well-regarded pizza spot in downtown Hot Springs with a loyal following. Creative pies, relaxed vibe. Very well reviewed for a small-town spot.</div>
+      <div class="card-nav"><div class="nav-label">Details</div>Downtown Hot Springs. Hours: Wed–Mon 11am–8pm (Fri–Sat until 9pm), closed Tuesdays. Good for a post-float dinner.</div></div><div class="segment-card cat-town" id="card-t04" style="">
+      <div class="card-top">
+        <div class="card-name">Spring Creek Tavern</div>
+        <div class="card-meta">
+          <span class="badge badge-town">Bar</span>
+          <button class="map-pin-btn" data-id="t04">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A bar and American restaurant at 145 Bridge St, one of the social anchors of downtown Hot Springs. Burgers, bar food, and cold beer in a laid-back setting.</div>
+      <div class="card-nav"><div class="nav-label">Details</div>145 Bridge St, Hot Springs. Check current hours — schedules can vary seasonally. Good option if Big Pillow is packed post-float.</div></div><div class="segment-card cat-town" id="card-t05" style="">
+      <div class="card-top">
+        <div class="card-name">Vaste Riviere Provisions</div>
+        <div class="card-meta">
+          <span class="badge badge-town">Café</span>
+          <button class="map-pin-btn" data-id="t05">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A small-batch, upscale provisions café with Spanish-influenced American food. Highly rated (4.9 stars) and distinctive — not the typical trail-town fare. Limited hours make timing important.</div>
+      <div class="card-nav"><div class="nav-label">Details</div>158 Bridge St, Hot Springs. Hours: Thu 11am–5pm, Fri–Sat 11am–7pm, Sun brunch 10am–4pm. Worth planning around if the timing works.</div></div><div class="segment-card cat-town" id="card-t06" style="">
+      <div class="card-top">
+        <div class="card-name">Iron Horse Station</div>
+        <div class="card-meta">
+          <span class="badge badge-town">Restaurant</span>
+          <button class="map-pin-btn" data-id="t06">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A landmark inn, restaurant, tavern, and shops at 24 Andrews Ave S — a cornerstone of Hot Springs for decades. Currently temporarily closed post-Hurricane Helene. Worth checking status before the trip as it may reopen.</div>
+      <div class="card-nav"><div class="nav-label">Details</div>Check hotspringsnc.org for current status before visiting. When open, it's one of the best full-service dining options in town.</div></div><div class="segment-card cat-town" id="card-t07" style="">
+      <div class="card-top">
+        <div class="card-name">Bluff Mountain Outfitters</div>
+        <div class="card-meta">
+          <span class="badge badge-town">Outfitter</span>
+          <button class="map-pin-btn" data-id="t07">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">The essential outfitter stop in Hot Springs. Camping and hiking gear, hiker food, maps, shuttle referrals, fuel by the ounce. Well-stocked and knowledgeable staff. An AT institution now in its new location at 152 Bridge St.</div>
+      <div class="card-nav"><div class="nav-label">Details</div>152 Bridge St, Hot Springs. Hours: Mon–Sat 9:30am–5:30pm, Sun 10am–5pm. If you forgot something for the float or need a shuttle arranged, this is your stop.</div></div><div class="segment-card cat-town" id="card-t08" style="">
+      <div class="card-top">
+        <div class="card-name">Hillbilly Market</div>
+        <div class="card-meta">
+          <span class="badge badge-town">Supplies</span>
+          <button class="map-pin-btn" data-id="t08">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A grocery store and sandwich deli that sells beer, Amish baked goods, and general provisions. One of the best spots to stock up on food and cold drinks for the float. Hours are better than the DG for early starts.</div>
+      <div class="card-nav"><div class="nav-label">Details</div>43 US-25, Hot Springs (beside Sara Jo's Station). Hours: Weekdays 6am–6pm, Sat–Sun 8am–6pm. Great for pre-float provisions — sandwiches made to order, beer, snacks.</div></div><div class="segment-card cat-town" id="card-t09" style="">
+      <div class="card-top">
+        <div class="card-name">Dollar General</div>
+        <div class="card-meta">
+          <span class="badge badge-town">Supplies</span>
+          <button class="map-pin-btn" data-id="t09">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">Basic grocery supplies, first aid, household items, and snacks. The most convenient last-resort supply stop in town with the longest hours.</div>
+      <div class="card-nav"><div class="nav-label">Details</div>Hot Springs. Hours: Daily 8am–10pm. Useful for forgotten items — sunscreen, dry bags, zip-locks, food basics.</div></div><div class="segment-card cat-town" id="card-t10" style="">
+      <div class="card-top">
+        <div class="card-name">Hot Springs Resort &amp; Spa Campground</div>
+        <div class="card-meta">
+          <span class="badge badge-town">Camping</span>
+          <button class="map-pin-btn" data-id="t10">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">The obvious base camp for a Section 10 float — 315 Bridge St, right on the French Broad River in town. Tent sites, RV hookups with full hook-up, and four camping cabins. Across the road are the famous mineral spring soaking tubs. AT hikers and paddlers are the core clientele.</div>
+      <div class="card-nav"><div class="nav-label">Details</div>315 Bridge St, Hot Springs. Walk to put-in, restaurants, and outfitter. Late-night train noise is noted — bring earplugs. Hot showers are seasonal. Mineral baths are right across the road — book a post-float soak. Rates from ~$30/night primitive tent.</div></div><div class="segment-card cat-town" id="card-t11" style="">
+      <div class="card-top">
+        <div class="card-name">Paint Rock Farm Glamping</div>
+        <div class="card-meta">
+          <span class="badge badge-town">Camping</span>
+          <button class="map-pin-btn" data-id="t11">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">A premier glamping retreat on 160 private acres along the French Broad River, 6–7 miles from Hot Springs via River Road — directly along the shuttle route to the Paint Rock put-in. Six river-view glamping cabins, bell tents, a tiny house, and primitive camping, centered on a restored 3,200 sq ft barn. 111 acres of conservation forest with hiking trails.</div>
+      <div class="card-nav"><div class="nav-label">Details</div>1295 Paint Rock Rd, Hot Springs. Take 25/70 West from downtown Hot Springs ~6 miles, then right on Paint Rock Rd — 1 mile on the left. The shuttle to the put-in passes right by. Book ahead — fills up on weekends. Rates vary by unit.</div></div></div>
+</div>
+
+<script>
+const points = [
+
+  // ── HOT SPRINGS ────────────────────────────────────────────────────────────
+  { id:'p01', cat:'put-out', diff:null, mi:0.0, name:'NOC Hot Springs Put-in',
+    lat:35.892974, lng:-82.821964,
+    desc:'The main put-in for Section 10 at the Nantahala Outdoor Center river access, directly under the US-25/70 bridge in downtown Hot Springs. The Appalachian Trail crosses the river here. Parking available on river left (west bank).',
+    nav:'From Bridge St, the NOC access and parking are on the north side just before the bridge. Carry boats down to the ramp under the bridge. Bridge St. Riffle begins immediately downstream of the pylons.' },
+
+  { id:'p02', cat:'rapid', diff:'I', mi:0.0, name:'Bridge St. Riffle',
+    lat:35.8923, lng:-82.8225,
+    desc:'A small riffle directly under the US-25/70 bridge at the put-in. The first feature you\'ll encounter, right at launch.',
+    nav:'Choose a channel and avoid the bridge pylons. Multiple lines — pick one before you\'re committed under the bridge.' },
+
+  { id:'p03', cat:'scenic', diff:null, mi:0.05, name:'Spring Creek Confluence',
+    lat:35.8935, lng:-82.8228,
+    desc:'Spring Creek enters the French Broad right at Hot Springs, just upstream of the bridge. The geothermal hot springs flow through this creek — the confluence carries a faint mineral warmth in colder months. The town is named for these springs, known to the Cherokee for centuries.',
+    nav:'On river right (east bank) just above the put-in bridge. Visible from the water as a side channel. The Hot Springs Resort & Spa mineral baths draw from this same source.' },
+
+  { id:'p04', cat:'scenic', diff:null, mi:0.1, name:'Lover\'s Leap Overlook',
+    lat:35.8940, lng:-82.8215,
+    desc:'A rocky bluff high above the east bank on the Appalachian Trail, offering panoramic views down the French Broad valley. A Cherokee legend gives the promontory its name. Three rocky overlooks are accessible via steep switchbacks from the riverbank. Visible as a dramatic cliff face from the water shortly after launch.',
+    nav:'Look up river left (east bank) shortly after launching — the cliff rises sharply above the treetops. Not accessible from the water. The AT climbs from the riverbank via switchbacks.' },
+
+  { id:'p05', cat:'rapid', diff:'II', mi:0.5, name:'Hot Springs Riffle',
+    lat:35.899252, lng:-82.829618,
+    desc:'The first real rapid below town. As the river bends left, the main current pushes against the right wall, creating eddy lines and boily water. Visible from River Road as you drove the shuttle.',
+    nav:'Stay left of center to avoid the wall. The eddy lines are the main challenge — punch through decisively or ferry across early. At higher flows the wall hit becomes more aggressive.' },
+
+  // ── UPPER FLATWATER ──────────────────────────────────────────────────────
+  { id:'p06', cat:'scenic', diff:null, mi:2.0, name:'Flatwater Meadows',
+    lat:35.9015, lng:-82.8419,
+    desc:'A long stretch of moving flatwater where the river widens through open mountain valley. Walls rise steeply on both sides. Prime fishing water — walleye, smallmouth bass, and the occasional musky in the eddies. Look for osprey, great blue heron, and kingfisher throughout. Some of the most remote-feeling paddling on the section.',
+    nav:'Drift and take it in. Current moves you without effort at most flows. Work the eddies along the banks for smallmouth. Walleye are common here — don\'t be surprised by a 40"+ musky following a lure in.' },
+
+  { id:'p07', cat:'scenic', diff:null, mi:3.0, name:'Fishing Flats',
+    lat:35.9110, lng:-82.8520,
+    desc:'The broad, slow bends through the middle flatwater section are among the best fishing on Section 10. Walleye and smallmouth hold in the deeper pools on river bends. Musky are occasionally hooked while bass fishing. Bank fishing is limited by the steep terrain — boat access is the advantage here.',
+    nav:'Slow down and fish the inside bends and rock eddies. The river is wide enough that long casts across the river can reach holding water on the far bank. Walleye are most active in low-light conditions.' },
+
+  { id:'p08', cat:'rapid', diff:'II', mi:4.05, name:'Murray Branch Upper Shoal',
+    lat:35.921664, lng:-82.869774,
+    desc:'A more complex shallow shoal with converging currents, boils, and eddy lines. The river braids across a wide rocky bed. Visible from River Road as you drove shuttle.',
+    nav:'Best line right of center, heading right. Converging currents can push you sideways — read it from above and commit to a line. Murray Branch Recreation Area is visible on river left just downstream.' },
+
+  { id:'p09', cat:'put-out', diff:null, mi:4.3, name:'Murray Branch Recreation Area',
+    lat:35.920241, lng:-82.873980,
+    desc:'An established USFS river access point about 4 miles from Hot Springs. A good take-out for a shorter float or a mid-trip put-in that skips the long flatwater above. Picnic shelter, accessible fishing pier, restrooms (seasonal).',
+    nav:'River left (west bank). Look for the concrete ramp and picnic shelter. Good gut-check point before committing to the lower section. From here to Paint Rock is where the real action begins.' },
+
+  { id:'p10', cat:'rapid', diff:'I', mi:4.4, name:'Murray Branch Lower Shoal',
+    lat:35.919101, lng:-82.874971,
+    desc:'A shallow shoal rapid immediately below the Murray Branch access point. More straightforward than the upper shoal.',
+    nav:'Best run down the right. Open at most levels — watch the shallows at low water.' },
+
+  // ── PAINT ROCK APPROACH ──────────────────────────────────────────────────
+  { id:'p11', cat:'access', diff:null, mi:5.5, name:'Huff Island Dispersed Camp',
+    lat:35.934585, lng:-82.889085,
+    desc:'A large island splits the river. This is an official French Broad Paddle Trail dispersed camping site. At the downstream tip is a small beach — a good lunch or rest stop. Occupied on summer weekends.',
+    nav:'Either channel around the island works. The camp is on the island itself. The tip beach is visible from the water. On the 2023 overnight trip, the beach at the tip was occupied — continuing downstream to camp across from Paint Rock is a good backup.' },
+
+  { id:'p12', cat:'put-out', diff:null, mi:6.75, name:'Paint Rock Creek Rd. Put-in',
+    lat:35.944830, lng:-82.898910,
+    desc:'The standard put-in for the most active stretch. River right where Paint Rock Road turns sharply away from the French Broad. Room for a handful of cars. Mountain biking access from here as well. This marks the start of the Paint Rock canyon.',
+    nav:'River right where the road bends sharply away. Park in the pull-off before the curve. Put in here to skip ~6 miles of flatwater and arrive directly at the canyon. 6.4 miles from Hot Springs via River Road.' },
+
+  { id:'p13', cat:'rapid', diff:'I', mi:7.35, name:'Paint Rock Bluff Rapid',
+    lat:35.9432, lng:-82.9091,
+    desc:'A small riffle that carries you into the spectacular Paint Rock bluffs. The gorge walls close in dramatically here. Multiple clean lines available.',
+    nav:'Left or right of center rocks — many options. A relaxed Class I that delivers you into the canyon. Slow down and look up.' },
+
+  { id:'p14', cat:'history', diff:null, mi:7.4, name:'Paint Rock Pictographs',
+    lat:35.944945, lng:-82.899021,
+    desc:'A 107-foot cliff face straddling the NC/TN state line, painted with alternating red and yellow rectilinear designs approximately 5,000 years ago by the Cherokee Paint Clan during the Archaic Period. Believed to mark a stopping point on pilgrimages to the healing hot springs downstream. First documented by European surveyor John Strother in 1799, who noted campfire soot was already obscuring the designs. The French Broad crosses into Tennessee at this point.',
+    nav:'River left (north/east bank) — the cliff rises directly from the waterline. Pictographs are high on the face under a slight overhang. Drift and look carefully; they take a sharp eye against the smoke-darkened stone. Pull to the bank on the left for a closer look.' },
+
+  { id:'p15', cat:'access', diff:null, mi:7.4, name:'Paint Rock Camp / Beach',
+    lat:35.9432, lng:-82.9006,
+    desc:'A small beach and primitive camping spot just below the bluffs, directly across from Paint Rock. Best at flows below 3,000 cfs. At 2,000 cfs there\'s room for two 4-person tents on a slight rise plus a larger spot further in — bring loppers for the overgrown areas. A remarkable overnight location in a spectacular canyon setting.',
+    nav:'River left, just below the pictograph cliff. Beach visible from the water. At higher flows the beach shrinks. The 2023 overnight trip camped here after finding Huff Island occupied — a cool spot in a cool location.' },
+
+  { id:'p16', cat:'put-out', diff:null, mi:7.5, name:'Paint Rock Take-out',
+    lat:35.9430, lng:-82.9040,
+    desc:'The primary take-out for the Hot Springs → Paint Rock float. Parking pull-offs along River Road on the west bank where the road runs tight alongside the water, just below the bluffs. Several pull-off spots available.',
+    nav:'River right (west bank) where River Road runs close to the water below the bluffs. Look for pull-offs — have your shuttle vehicle waiting here. If you can hear whitewater (Railroad Ledge), you\'ve gone slightly too far.' },
+
+  // ── LOWER SECTION (TN) ──────────────────────────────────────────────────
+  { id:'p17', cat:'rapid', diff:'II', mi:7.65, name:'Railroad Ledge',
+    lat:35.938511, lng:-82.907183,
+    desc:'A nearly river-wide rocky ledge directly under a railroad trestle, just past the NC/TN border. One of the most distinctive features of the lower section — the trestle creates a visual frame over the rapid.',
+    nav:'Windows throughout the ledge for clean lines. Far left against the shore avoids the ledge for an easy exit. Center and right run the features. Watch your paddle height under the trestle overhead.' },
+
+  { id:'p18', cat:'access', diff:null, mi:8.55, name:'Weaver\'s Bend Dispersed Camp',
+    lat:35.930454, lng:-82.907701,
+    desc:'An official French Broad Paddle Trail dispersed camping site at Weaver\'s Bend in Cherokee National Forest (Tennessee side). The most reliable overnight stop on the section, with established fire ring and clearing. The broad meander gives one of the most sweeping river views on the lower float.',
+    nav:'River left at the prominent bend. Look for the clearing and fire ring. Cherokee National Forest — pack everything out. Multiple spots across the bend; the first downstream is most established.' },
+
+  { id:'p19', cat:'rapid', diff:'II', mi:9.55, name:'Island Falls',
+    lat:35.938101, lng:-82.916266,
+    desc:'First of the three major rapids on the lower Tennessee section. The river splits around a central island formed by a large rock pile. Right side is rocky and shallow. Left side offers two channels — far left shore is easier; the channel beside the island drops into a wave train.',
+    nav:'Stay left. Far left of the island is the mellow Class I line. Channel next to the island has a steeper ramp into a short wave train. Avoid right at lower flows (rocky, shallow). River reconverges around a second island downstream — either side fine.' },
+
+  { id:'p20', cat:'rapid', diff:'I', mi:10.15, name:'Upper Brush Creek',
+    lat:35.940971, lng:-82.926287,
+    desc:'A straightforward rapid below Brush Creek\'s confluence with the French Broad. Multiple workable lines, more forgiving than Lower Brush Creek immediately downstream.',
+    nav:'Far left is the mellow Class I line. Center has more action and splashy waves. Good warm-up for Lower Brush Creek — keep momentum and eyes ahead.' },
+
+  { id:'p21', cat:'rapid', diff:'II', mi:10.35, name:'Lower Brush Creek',
+    lat:35.939642, lng:-82.930064,
+    desc:'The most technical rapid on the section. A challenging rock fence at the exit demands an attentive line. Can be pushed to Class II+ or III- by running the left side through several holes. The exit rock fence is the crux regardless of entry line.',
+    nav:'Start right — easier entry, avoids the holes on the left. Once past the upper section, work LEFT early for the exit slot through the rock fence. Current deflects hard through a swirly slot — give yourself time to make the move. Do NOT swim above the rock fence. Scoutable from river left before entry.' },
+
+  { id:'p22', cat:'rapid', diff:'II', mi:10.65, name:'Briggs Falls',
+    lat:35.936064, lng:-82.932188,
+    desc:'The biggest ledge on the section and the final major rapid. Multiple lines from Class I+ to Class II depending on route and level. At high flows, holes form center and right. The most visually dramatic rapid on the float.',
+    nav:'Far left offers a Class I+ route around the main ledge. Left of center finds a tongue into splashy waves — the standard fun line. Center has the steepest drop. At flows above 3,000 cfs, scout from river left. Flatwater to Wolf Creek after this.' },
+
+  { id:'p23', cat:'put-out', diff:null, mi:12.95, name:'Wolf Creek Take-out (TN)',
+    lat:35.922212, lng:-82.963075,
+    desc:'The main Tennessee-side take-out at the official FBPT boat ramp just below the Wolf Creek Bridge on TN-70. Established ramp with dirt parking. Good option if extending the float into Tennessee for a longer day or overnight trip.',
+    nav:'Look for a shallow island just above the take-out — take the small channel to the right of the island to reach the ramp on river left. From Newport TN, take US-25S/70E for 15.4 miles past Del Rio — just before Wolf Creek, the bridge is overhead and the ramp is 0.1 mi before it.' },
+
+  // ── HOT SPRINGS TOWN (default off) ───────────────────────────────────────
+
+  // FOOD & DRINK
+  { id:'t01', cat:'town', diff:null, mi:null, name:'Big Pillow Brewing',
+    lat:35.8931, lng:-82.8279,
+    desc:'Hot Springs\' first craft brewery, now partnered with Grey Eagle Taqueria for food — tacos, nachos, homemade chips. Outdoor seating with a stage for regular live music (bluegrass to indie). Dog-friendly. THE post-float beer stop in town.',
+    nav:'Downtown Hot Springs, walkable from the put-in. Hours: Tue–Thu 12–9pm, Fri–Sat 12–10pm, Sun 12–9pm, closed Monday. Check social media for live music schedule.' },
+
+  { id:'t02', cat:'town', diff:null, mi:null, name:'Smoky Mountain Diner',
+    lat:35.8906, lng:-82.8267,
+    desc:'A classic Appalachian diner, beloved by AT hikers and locals alike. Breakfast and lunch staples — biscuits, eggs, burgers, daily specials. Cheap, filling, and reliably good. The obvious pre-float breakfast spot.',
+    nav:'On Bridge St, walking distance from the NOC put-in. Opens early. Cash-friendly. No-frills atmosphere — exactly what you want before a day on the water.' },
+
+  { id:'t03', cat:'town', diff:null, mi:null, name:'Vinyl Pies',
+    lat:35.8920, lng:-82.8290,
+    desc:'A well-regarded pizza spot in downtown Hot Springs with a loyal following. Creative pies, relaxed vibe. Very well reviewed for a small-town spot.',
+    nav:'Downtown Hot Springs. Hours: Wed–Mon 11am–8pm (Fri–Sat until 9pm), closed Tuesdays. Good for a post-float dinner.' },
+
+  { id:'t04', cat:'town', diff:null, mi:null, name:'Spring Creek Tavern',
+    lat:35.8919, lng:-82.8285,
+    desc:'A bar and American restaurant at 145 Bridge St, one of the social anchors of downtown Hot Springs. Burgers, bar food, and cold beer in a laid-back setting.',
+    nav:'145 Bridge St, Hot Springs. Check current hours — schedules can vary seasonally. Good option if Big Pillow is packed post-float.' },
+
+  { id:'t05', cat:'town', diff:null, mi:null, name:'Vaste Riviere Provisions',
+    lat:35.8921, lng:-82.8288,
+    desc:'A small-batch, upscale provisions café with Spanish-influenced American food. Highly rated (4.9 stars) and distinctive — not the typical trail-town fare. Limited hours make timing important.',
+    nav:'158 Bridge St, Hot Springs. Hours: Thu 11am–5pm, Fri–Sat 11am–7pm, Sun brunch 10am–4pm. Worth planning around if the timing works.' },
+
+  { id:'t06', cat:'town', diff:null, mi:null, name:'Iron Horse Station',
+    lat:35.8924, lng:-82.8279,
+    desc:'A landmark inn, restaurant, tavern, and shops at 24 Andrews Ave S — a cornerstone of Hot Springs for decades. Currently temporarily closed post-Hurricane Helene. Worth checking status before the trip as it may reopen.',
+    nav:'Check hotspringsnc.org for current status before visiting. When open, it\'s one of the best full-service dining options in town.' },
+
+  // SUPPLIES
+  { id:'t07', cat:'town', diff:null, mi:null, name:'Bluff Mountain Outfitters',
+    lat:35.8919, lng:-82.8287,
+    desc:'The essential outfitter stop in Hot Springs. Camping and hiking gear, hiker food, maps, shuttle referrals, fuel by the ounce. Well-stocked and knowledgeable staff. An AT institution now in its new location at 152 Bridge St.',
+    nav:'152 Bridge St, Hot Springs. Hours: Mon–Sat 9:30am–5:30pm, Sun 10am–5pm. If you forgot something for the float or need a shuttle arranged, this is your stop.' },
+
+  { id:'t08', cat:'town', diff:null, mi:null, name:'Hillbilly Market',
+    lat:35.8893, lng:-82.8256,
+    desc:'A grocery store and sandwich deli that sells beer, Amish baked goods, and general provisions. One of the best spots to stock up on food and cold drinks for the float. Hours are better than the DG for early starts.',
+    nav:'43 US-25, Hot Springs (beside Sara Jo\'s Station). Hours: Weekdays 6am–6pm, Sat–Sun 8am–6pm. Great for pre-float provisions — sandwiches made to order, beer, snacks.' },
+
+  { id:'t09', cat:'town', diff:null, mi:null, name:'Dollar General',
+    lat:35.8904, lng:-82.8262,
+    desc:'Basic grocery supplies, first aid, household items, and snacks. The most convenient last-resort supply stop in town with the longest hours.',
+    nav:'Hot Springs. Hours: Daily 8am–10pm. Useful for forgotten items — sunscreen, dry bags, zip-locks, food basics.' },
+
+  // CAMPING / LODGING
+  { id:'t10', cat:'town', diff:null, mi:null, name:'Hot Springs Resort & Spa Campground',
+    lat:35.8934, lng:-82.8251,
+    desc:'The obvious base camp for a Section 10 float — 315 Bridge St, right on the French Broad River in town. Tent sites, RV hookups with full hook-up, and four camping cabins. Across the road are the famous mineral spring soaking tubs. AT hikers and paddlers are the core clientele.',
+    nav:'315 Bridge St, Hot Springs. Walk to put-in, restaurants, and outfitter. Late-night train noise is noted — bring earplugs. Hot showers are seasonal. Mineral baths are right across the road — book a post-float soak. Rates from ~$30/night primitive tent.' },
+
+  { id:'t11', cat:'town', diff:null, mi:null, name:'Paint Rock Farm Glamping',
+    lat:35.9390, lng:-82.8940,
+    desc:'A premier glamping retreat on 160 private acres along the French Broad River, 6–7 miles from Hot Springs via River Road — directly along the shuttle route to the Paint Rock put-in. Six river-view glamping cabins, bell tents, a tiny house, and primitive camping, centered on a restored 3,200 sq ft barn. 111 acres of conservation forest with hiking trails.',
+    nav:'1295 Paint Rock Rd, Hot Springs. Take 25/70 West from downtown Hot Springs ~6 miles, then right on Paint Rock Rd — 1 mile on the left. The shuttle to the put-in passes right by. Book ahead — fills up on weekends. Rates vary by unit.' },
+];
+
+// ── COLORS ──────────────────────────────────────────────────────────────────
+const catColors = {
+  'put-out': '#2a7a4a', 'rapid': '#d4621a', 'scenic': '#2d6a8f',
+  'history': '#7a4f9a', 'access': '#5a7a47', 'town': '#b5651d'
+};
+const diffColors = { 'I': '#e8a84a', 'II': '#d4621a' };
+
+// ── MAP ──────────────────────────────────────────────────────────────────────
+const map = L.map('map', { zoomControl: true });
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  attribution: '© OpenStreetMap contributors © CARTO', subdomains: 'abcd', maxZoom: 19
+}).addTo(map);
+
+// ── ICONS ────────────────────────────────────────────────────────────────────
+function makeIcon(cat, diff) {
+  const color = (cat === 'rapid' && diff) ? diffColors[diff] : catColors[cat];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+    <path d="M13 0C5.82 0 0 5.82 0 13c0 8.67 13 21 13 21S26 21.67 26 13C26 5.82 20.18 0 13 0z" fill="${color}" stroke="white" stroke-width="2"/>
+    <circle cx="13" cy="13" r="4.5" fill="white" opacity="0.9"/>
+  </svg>`;
+  return L.divIcon({ html: svg, className: '', iconSize: [26,34], iconAnchor: [13,34], popupAnchor: [0,-36] });
+}
+
+// ── MARKERS ──────────────────────────────────────────────────────────────────
+const markers = {};
+points.forEach(pt => {
+  const marker = L.marker([pt.lat, pt.lng], { icon: makeIcon(pt.cat, pt.diff) });
+  marker.bindPopup(() => {
+    const miLabel = pt.mi !== null ? `Mi ${pt.mi.toFixed(1)}` : pt.name.includes('Brewing') || pt.name.includes('Diner') || pt.name.includes('Market') || pt.name.includes('Outfitters') || pt.name.includes('General') || pt.name.includes('Tavern') || pt.name.includes('Pies') || pt.name.includes('Provisions') || pt.name.includes('Station') || pt.name.includes('Resort') || pt.name.includes('Farm') ? 'Hot Springs' : 'Hot Springs';
+    const diffBadge = pt.diff ? `<span style="display:inline-block;padding:1px 6px;border-radius:3px;font-size:0.68rem;font-family:monospace;background:${pt.diff==='I'?'#fff4e0':'#fde8d8'};color:${pt.diff==='I'?'#9a6400':'#8a3000'};border:1px solid ${pt.diff==='I'?'#e8a84a':'#d4621a'};margin-bottom:4px;">Class ${pt.diff}</span><br>` : '';
+    const el = document.createElement('div');
+    el.innerHTML = `
+      <div class="popup-name">${pt.name}</div>
+      <div class="popup-mi">${diffBadge}${miLabel}</div>
+      <div class="popup-desc">${pt.desc.length > 130 ? pt.desc.substring(0,130)+'…' : pt.desc}</div>
+      <button class="popup-jump" data-id="${pt.id}">↓ Jump to info</button>`;
+    el.querySelector('.popup-jump').addEventListener('click', () => {
+      map.closePopup();
+      const card = document.getElementById('card-'+pt.id);
+      if (card) { card.scrollIntoView({ behavior:'smooth', block:'center' }); card.classList.add('highlight'); setTimeout(() => card.classList.remove('highlight'), 2200); }
+    });
+    return el;
+  }, { maxWidth: 260 });
+  // Town pins start hidden
+  if (pt.cat !== 'town') marker.addTo(map);
+  markers[pt.id] = marker;
+});
+
+// Fit to river points only (exclude town pins from initial bounds)
+const riverPts = points.filter(p => p.cat !== 'town');
+const lats = riverPts.map(p => p.lat), lngs = riverPts.map(p => p.lng);
+map.fitBounds([[Math.min(...lats)-0.004, Math.min(...lngs)-0.008],[Math.max(...lats)+0.004, Math.max(...lngs)+0.008]]);
+
+// ── FILTER STATE ─────────────────────────────────────────────────────────────
+let activeCats  = new Set(['put-out','rapid','scenic','history','access']); // town OFF by default
+let activeDiffs = new Set(['I','II']);
+
+function isVisible(pt) {
+  if (!activeCats.has(pt.cat)) return false;
+  if (pt.cat === 'rapid' && !activeDiffs.has(pt.diff)) return false;
+  return true;
+}
+function updateVisibility() {
+  points.forEach(pt => {
+    const vis = isVisible(pt);
+    if (vis)  { if (!map.hasLayer(markers[pt.id])) markers[pt.id].addTo(map); }
+    else      { if ( map.hasLayer(markers[pt.id])) map.removeLayer(markers[pt.id]); }
+    const card = document.getElementById('card-'+pt.id);
+    if (card) card.style.display = vis ? '' : 'none';
+  });
+}
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const cat = chip.dataset.cat;
+    if (activeCats.has(cat)) { activeCats.delete(cat); chip.classList.replace('active','inactive'); }
+    else                     { activeCats.add(cat);    chip.classList.replace('inactive','active'); }
+    updateVisibility();
+  });
+});
+document.querySelectorAll('.diff-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const diff = chip.dataset.diff;
+    if (activeDiffs.has(diff)) { activeDiffs.delete(diff); chip.classList.replace('active','inactive'); }
+    else                       { activeDiffs.add(diff);    chip.classList.replace('inactive','active'); }
+    updateVisibility();
+  });
+});
+document.getElementById('show-all-btn').addEventListener('click', () => {
+  activeCats  = new Set(['put-out','rapid','scenic','history','access','town']);
+  activeDiffs = new Set(['I','II']);
+  document.querySelectorAll('.chip').forEach(c => c.classList.replace('inactive','active'));
+  document.querySelectorAll('.diff-chip').forEach(c => c.classList.replace('inactive','active'));
+  updateVisibility();
+});
+document.getElementById('clear-all-btn').addEventListener('click', () => {
+  activeCats  = new Set();
+  activeDiffs = new Set();
+  document.querySelectorAll('.chip').forEach(c => c.classList.replace('active','inactive'));
+  document.querySelectorAll('.diff-chip').forEach(c => c.classList.replace('active','inactive'));
+  updateVisibility();
+});
+
+// ── SEGMENT CARDS ────────────────────────────────────────────────────────────
+const sections = [
+  { title:'Hot Springs',          miRange:'Mi 0.0 – 1.0',   ids:['p01','p02','p03','p04','p05'] },
+  { title:'Upper Flatwater',      miRange:'Mi 1.0 – 4.5',   ids:['p06','p07','p08','p09','p10'] },
+  { title:'Paint Rock Approach',  miRange:'Mi 4.5 – 7.5',   ids:['p11','p12','p13','p14','p15','p16'] },
+  { title:'Lower Section (TN)',   miRange:'Mi 7.5 – 13.0',  ids:['p17','p18','p19','p20','p21','p22','p23'] },
+  { title:'Hot Springs Town',     miRange:'Food · Supplies · Camping', ids:['t01','t02','t03','t04','t05','t06','t07','t08','t09','t10','t11'] },
+];
+
+const listEl = document.getElementById('segment-list');
+sections.forEach(sec => {
+  const header = document.createElement('div');
+  header.className = 'section-header';
+  header.innerHTML = `<h2>${sec.title}</h2><span class="mi">${sec.miRange}</span>`;
+  listEl.appendChild(header);
+
+  sec.ids.forEach(id => {
+    const pt = points.find(p => p.id === id);
+    if (!pt) return;
+    const isTown = pt.cat === 'town';
+    const diffBadge = pt.diff ? `<span class="badge badge-class${pt.diff==='I'?'1':'2'}">Class ${pt.diff}</span>` : '';
+    const townBadge = isTown ? `<span class="badge badge-town">${id.startsWith('t0') && parseInt(id.slice(1)) <= 6 ? (id==='t01'?'Brewery':id==='t02'?'Diner':id==='t03'?'Pizza':id==='t04'?'Bar':id==='t05'?'Café':'Restaurant') : id==='t07'?'Outfitter':id==='t08'||id==='t09'?'Supplies':'Camping'}</span>` : '';
+    const miLabel = pt.mi !== null ? `<span class="badge badge-mi">Mi ${pt.mi.toFixed(1)}</span>` : '';
+    const navHtml = pt.nav ? `<div class="card-nav"><div class="nav-label">${isTown ? 'Details' : 'Navigation'}</div>${pt.nav}</div>` : '';
+    const card = document.createElement('div');
+    card.className = `segment-card cat-${pt.cat}`;
+    card.id = 'card-'+pt.id;
+    // Town cards hidden by default
+    if (isTown) card.style.display = 'none';
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="card-name">${pt.name}</div>
+        <div class="card-meta">
+          ${diffBadge}${townBadge}${miLabel}
+          <button class="map-pin-btn" data-id="${pt.id}">📍 Map</button>
+        </div>
+      </div>
+      <div class="card-desc">${pt.desc}</div>
+      ${navHtml}`;
+    listEl.appendChild(card);
+  });
+});
+
+// Map pin buttons
+document.querySelectorAll('.map-pin-btn').forEach(btn => {
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const id = btn.dataset.id;
+    const pt = points.find(p => p.id === id);
+    if (!pt) return;
+    map.setView([pt.lat, pt.lng], 15, { animate: true });
+    markers[id].openPopup();
+    document.getElementById('map').scrollIntoView({ behavior:'smooth', block:'start' });
+    document.querySelectorAll('.segment-card').forEach(c => c.classList.remove('highlight'));
+    document.getElementById('card-'+id).classList.add('highlight');
+    setTimeout(() => document.getElementById('card-'+id).classList.remove('highlight'), 2200);
+  });
+});
+
+// ── DOWNLOAD BUTTON ───────────────────────────────────────────────────────────
+document.getElementById('download-btn').addEventListener('click', () => {
+  const html = document.documentElement.outerHTML;
+  const blob = new Blob(['<!DOCTYPE html>\n' + html], { type: 'text/html' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'french_broad_section10.html';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// ── GAUGE PANEL TOGGLE ────────────────────────────────────────────────────────
+const gaugeBtn   = document.getElementById('gauge-guide-btn');
+const gaugePanel = document.getElementById('gauge-panel');
+
+gaugeBtn.addEventListener('click', () => {
+  const isOpen = gaugePanel.classList.toggle('open');
+  gaugeBtn.classList.toggle('open', isOpen);
+  gaugeBtn.title = isOpen ? 'Close level guide' : 'River level guide';
+  // Nudge map to re-render after panel expands
+  if (isOpen) setTimeout(() => map.invalidateSize(), 320);
+});
+</script>
+
+
+</body></html>
