@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>French Broad River: Section 10 Paddling Guide</title>
+<meta name="description" content="A paddling guide to Section 10 of the French Broad River, from Hot Springs, North Carolina, past the Paint Rock pictographs to Wolf Creek and Del Rio, Tennessee: rapids, put-ins, camps, live river levels, a trip planner, and Hot Springs town stops.">
+<meta name="theme-color" content="#1a3f55">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%0A  %3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22#1a3f55%22/%3E%0A  %3Cpath d=%22M6 38 L20 18 L29 29 L38 16 L58 38 Z%22 fill=%22#c8b89a%22/%3E%0A  %3Cpath d=%22M8 52 C18 42 28 56 38 47 C45 41 51 42 57 45%22 fill=%22none%22 stroke=%22#6fb6dc%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%0A%3C/svg%3E%0A">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://beneathtrees.org/French_Broad_Section_10/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="beneathtrees">
+<meta property="og:title" content="French Broad River: Section 10 Paddling Guide">
+<meta property="og:description" content="A paddling guide to Section 10 of the French Broad River, from Hot Springs, North Carolina, past the Paint Rock pictographs to Wolf Creek and Del Rio, Tennessee: rapids, put-ins, camps, live river levels, a trip planner, and Hot Springs town stops.">
+<meta property="og:url" content="https://beneathtrees.org/French_Broad_Section_10/">
+<meta property="og:image" content="https://beneathtrees.org/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@400;600&family=Source+Code+Pro:wght@500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// Theme: Dark (default), Light, or Auto (follows the device). Set before the page draws.
+var THEME_KEY = 'fb.theme.v1';
+function themePref() { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { return 'dark'; } }
+function themeApply() {
+  var pref = themePref();
+  var dark = pref === 'dark' || (pref === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+}
+themeApply();
+</script>
+<style>
+  :root {
+    --river: #2d6a8f; --river-lt: #4e9abf; --river-dk: #1a3f55; --bar: #1a3f55;
+    --stone: #f0ece4; --bark: #3b2e22; --sand: #c8b89a;
+    --text: #1e1812; --text-lt: #5a4f45; --card-bg: #faf8f5; --border: #ddd8ce;
+    --heading: #1a3f55; --nav-bg: #f0ece4; --link: #1f5a7c; --focus: #ffbf47;
+    --chart-grid: #ddd8ce; --chart-line: #1f5a7c;
+    --header-h: 52px; --panel-w: 400px;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bar: #0f2635; --stone: #111c24; --bark: #f1e6d4; --text: #e6edf2; --text-lt: #b9c7d1;
+    --card-bg: #182a37; --border: #34495a; --heading: #a9d4ec; --nav-bg: #12232e; --link: #8fcbea;
+    --chart-grid: #34495a; --chart-line: #8fcbea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: 'Source Sans 3', sans-serif; background: var(--stone); color: var(--text); overflow: hidden; }
+  a { color: var(--link); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* Skip link (Standards Kit section 8) */
+  .bt-skip { position: absolute; left: -9999px; top: 8px; z-index: 100000; padding: 10px 16px; border-radius: 8px; background: #0b2a3c; color: #ffffff; font: 600 15px/1.2 system-ui, sans-serif; text-decoration: none; }
+  .bt-skip:focus { left: 8px; outline: 3px solid #ffbf47; outline-offset: 2px; }
+  #main:focus { outline: none; }
+
+  /* HEADER */
+  #topbar { position: fixed; top: 0; left: 0; right: 0; height: var(--header-h); background: var(--bar); color: white; display: flex; align-items: center; gap: 10px; padding: 0 12px; z-index: 1200; }
+  #topbar-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+  #topbar-title span { color: #a9d4ec; font-size: 0.74rem; font-family: 'Source Code Pro', monospace; margin-left: 8px; letter-spacing: 0.05em; }
+  .top-btn { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.55); border-radius: 4px; padding: 5px 9px; font-family: 'Source Code Pro', monospace; font-size: 0.76rem; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+  .top-btn:hover { background: rgba(255,255,255,0.12); }
+  #live-pill .dot { width: 10px; height: 10px; border-radius: 50%; background: #9aa7b0; flex-shrink: 0; }
+  #theme-btn { padding: 5px 7px; }
+  #theme-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  @media (max-width: 600px) { #topbar-title span { display: none; } #topbar-title { font-size: 1rem; } .top-btn { font-size: 0.7rem; padding: 5px 6px; } }
+
+  /* LAYOUT: side panel on computers, bottom sheet on phones */
+  #map { position: fixed; top: var(--header-h); right: 0; bottom: 0; left: var(--panel-w); z-index: 1; background: #dfe6ea; }
+  :root[data-theme="dark"] #map { background: #0d1a22; }
+  #panel { position: fixed; top: var(--header-h); left: 0; bottom: 0; width: var(--panel-w); background: var(--stone); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 1100; }
+  #sheet-handle { display: none; }
+  @media (max-width: 899px) {
+    #map { left: 0; bottom: var(--sheet-collapsed, 112px); }
+    #panel { top: auto; width: auto; right: 0; height: var(--sheet-h, 46vh); border-right: 0; border-top: 1px solid var(--border); border-radius: 14px 14px 0 0; box-shadow: 0 -4px 18px rgba(0,0,0,0.25); transition: height 0.2s; }
+    #panel[data-size="small"] { --sheet-h: 112px; }
+    #panel[data-size="mid"] { --sheet-h: 46vh; }
+    #panel[data-size="full"] { --sheet-h: calc(100vh - var(--header-h) - 8px); }
+    #sheet-handle { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; background: transparent; border: 0; padding: 6px 0 2px; cursor: pointer; color: var(--text-lt); font-size: 0.75rem; }
+    #sheet-handle::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--border); }
+  }
+
+  /* TABS */
+  #tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--card-bg); flex-shrink: 0; }
+  .tab { flex: 1; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 2px 8px; font-weight: 600; font-size: 0.86rem; color: var(--text-lt); cursor: pointer; }
+  .tab[aria-selected="true"] { color: var(--heading); border-bottom-color: var(--river-lt); }
+  #main { flex: 1; overflow-y: auto; padding: 12px 14px 40px; -webkit-overflow-scrolling: touch; }
+
+  /* SHARED PIECES */
+  h2.view-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--heading); margin: 4px 0 8px; }
+  h3.sub { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--bark); margin: 16px 0 6px; }
+  .section-header { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--border); }
+  .section-header h3 { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--heading); }
+  .section-header .mi { font-family: 'Source Code Pro', monospace; font-size: 0.7rem; color: var(--text-lt); }
+  .note { font-size: 0.84rem; color: var(--text-lt); line-height: 1.5; }
+  .checked { font-family: 'Source Code Pro', monospace; font-size: 0.7rem; letter-spacing: 0.03em; color: var(--text-lt); }
+  .box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin: 10px 0; font-size: 0.9rem; line-height: 1.5; }
+  .box ul { padding-left: 18px; margin: 4px 0; }
+  .box li { margin: 3px 0; }
+  .btn { background: var(--river); color: white; border: 0; border-radius: 6px; padding: 8px 12px; font-size: 0.86rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: var(--river-dk); }
+  .btn.quiet { background: transparent; color: var(--link); border: 1.5px solid var(--border); }
+  .btn.danger { background: transparent; color: #b3261e; border: 1.5px solid var(--border); }
+  :root[data-theme="dark"] .btn.danger { color: #f2a097; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  label.field { display: block; font-size: 0.84rem; font-weight: 600; margin: 10px 0 4px; color: var(--text); }
+  input[type=text], input[type=search], input[type=number], input[type=date], select, textarea { width: 100%; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 6px; background: var(--card-bg); color: var(--text); font: inherit; font-size: 0.92rem; }
+  textarea { min-height: 70px; resize: vertical; }
+  .badge { font-family: 'Source Code Pro', monospace; font-size: 0.68rem; font-weight: 500; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.03em; white-space: nowrap; }
+  .badge-mi { background: #f0ece4; color: #4d4339; border: 1px solid #ddd8ce; }
+  .badge-class1 { background: #fff4e0; color: #8a5800; border: 1px solid #e8a84a; }
+  .badge-class2 { background: #fde8d8; color: #8a3000; border: 1px solid #d4621a; }
+  .badge-town { background: #fdf0e4; color: #7a3c0a; border: 1px solid #b5651d; }
+  .badge-approx { background: #eef0f2; color: #3f4a52; border: 1px solid #b8c0c6; }
+
+  /* SEARCH AND FILTERS */
+  .search-row { position: relative; margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--card-bg); font-size: 0.78rem; font-weight: 600; cursor: pointer; color: var(--text); }
+  .chip[aria-pressed="false"] { color: var(--text-lt); border-style: dashed; text-decoration: line-through; }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .chip[aria-pressed="false"] .dot { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--text-lt); }
+
+  /* LIST ROWS */
+  .rows { list-style: none; }
+  .row { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; background: var(--card-bg); border: 1px solid var(--border); border-left: 4px solid var(--c, var(--border)); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; }
+  .row:hover { border-color: var(--river-lt); }
+  .row .ic { width: 26px; height: 26px; border-radius: 50%; background: var(--c); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .row .ic svg { width: 16px; height: 16px; }
+  .row .nm { flex: 1; min-width: 0; font-weight: 600; font-size: 0.92rem; color: var(--bark); }
+  .row .nm small { display: block; font-weight: 400; font-size: 0.78rem; color: var(--text-lt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .meta { display: flex; gap: 4px; flex-shrink: 0; }
+
+  /* CARD */
+  .back { background: none; border: 0; color: var(--link); font-weight: 600; cursor: pointer; padding: 4px 0; font-size: 0.9rem; }
+  .card h2 { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--bark); margin: 6px 0; }
+  .card .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .card .desc { font-size: 0.94rem; line-height: 1.55; color: var(--text); }
+  .card-nav { margin-top: 10px; padding: 8px 10px; background: var(--nav-bg); border-left: 3px solid var(--river-lt); border-radius: 0 4px 4px 0; font-size: 0.9rem; line-height: 1.5; }
+  .nav-label { font-family: 'Source Code Pro', monospace; font-size: 0.68rem; color: var(--heading); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 3px; }
+  figure.photo { margin: 8px 0; }
+  figure.photo img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 6px; display: block; background: var(--border); }
+  figure.photo figcaption { font-size: 0.74rem; color: var(--text-lt); margin-top: 3px; }
+
+  /* LIVE GAUGE */
+  .live { border-radius: 8px; padding: 12px 14px; color: white; background: #3d4a54; margin: 8px 0; }
+  .live .big { font-family: 'Source Code Pro', monospace; font-size: 1.6rem; font-weight: 500; }
+  .live .lab { font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.82rem; }
+  .live .sm { font-size: 0.82rem; opacity: 0.95; margin-top: 2px; }
+  .chart-wrap { position: relative; margin: 8px 0; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+  .chart-tip { position: absolute; pointer-events: none; background: var(--bar); color: white; font-size: 0.76rem; padding: 4px 7px; border-radius: 4px; white-space: nowrap; transform: translate(-50%, -110%); }
+  .gauge-row { display: grid; grid-template-columns: 128px 1fr; gap: 4px 10px; align-items: center; font-size: 0.84rem; margin: 6px 0; }
+  .gauge-bar { border-radius: 3px; padding: 2px 8px; color: white; font-family: 'Source Code Pro', monospace; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; }
+  .gauge-row .gauge-desc { grid-column: 1 / -1; color: var(--text-lt); font-size: 0.84rem; line-height: 1.4; }
+  .gauge-cfs { font-family: 'Source Code Pro', monospace; font-size: 0.74rem; color: var(--text); }
+  table.data { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  table.data th, table.data td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+
+  /* TRIP */
+  .trip-sum { font-size: 0.95rem; line-height: 1.55; }
+  .trip-sum b { font-family: 'Source Code Pro', monospace; }
+  .where { background: var(--nav-bg); border-left: 3px solid #4f86c6; padding: 8px 10px; border-radius: 0 6px 6px 0; font-size: 0.9rem; line-height: 1.5; }
+
+  /* FAMILY AND FOOTER */
+  .family ul { list-style: none; padding: 0; }
+  .family li { margin: 8px 0; }
+  .family li a { font-weight: 600; }
+  .family small { display: block; color: var(--text-lt); font-size: 0.84rem; }
+  .app-foot { margin-top: 18px; font-size: 0.82rem; color: var(--text-lt); }
+
+  /* MAP CONTROLS */
+  .map-tools { display: flex; flex-direction: column; gap: 8px; }
+  .map-tool { width: 38px; height: 38px; border-radius: 8px; border: 2px solid rgba(0,0,0,0.2); background: #ffffff; color: #1a3f55; font-size: 1.1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .map-tool[aria-pressed="true"] { background: #1f5a7c; color: white; }
+  :root[data-theme="dark"] .map-tool { background: #182a37; color: #e6edf2; border-color: #34495a; }
+  :root[data-theme="dark"] .map-tool[aria-pressed="true"] { background: #8fcbea; color: #0f2635; }
+  .mile-label { background: rgba(255,255,255,0.88); color: #1a3f55; border: 1px solid #1a3f55; border-radius: 9px; font: 600 10px/16px 'Source Code Pro', monospace; text-align: center; white-space: nowrap; }
+  .leaflet-control-attribution a { color: #00507a; text-decoration: underline; }
+  :root[data-theme="dark"] .leaflet-control-attribution { background: rgba(0,0,0,0.6); color: #d5dee5; }
+  :root[data-theme="dark"] .leaflet-control-attribution a { color: #a9d4ec; }
+  :root[data-theme="dark"] .leaflet-bar a, :root[data-theme="dark"] .leaflet-control-layers { background: #182a37; color: #e6edf2; border-color: #34495a; }
+  :root[data-theme="dark"] .leaflet-tile-pane { filter: brightness(0.86) contrast(1.05); }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--card-bg); color: var(--text); }
+  .popup-name { font-family: 'Playfair Display', serif; font-size: 0.95rem; color: var(--bark); }
+  .popup-jump { margin-top: 6px; padding: 4px 9px; background: var(--river-dk); color: white; border-radius: 4px; font-size: 0.76rem; border: none; cursor: pointer; }
+  .leaflet-marker-icon:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-radius: 50%; }
+  .gps-dot { width: 18px; height: 18px; border-radius: 50%; background: #2f7de1; border: 3px solid white; box-shadow: 0 0 0 2px rgba(47,125,225,0.4); }
+
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #0b2a3c; color: white; padding: 10px 16px; border-radius: 6px; font-size: 0.9rem; z-index: 3000; max-width: 90vw; box-shadow: 0 3px 12px rgba(0,0,0,0.3); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media print {
+    body { overflow: visible; background: white; }
+    #map, #tabs, #sheet-handle, #topbar button, #live-pill, .bt-skip, #toast, .btn, .back { display: none !important; }
+    #topbar, #panel { position: static; width: auto; height: auto; box-shadow: none; border: 0; }
+    #main { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<a class="bt-skip" href="#main" onclick="event.preventDefault();var p=document.getElementById('panel');if(p&&p.dataset.size==='small')p.dataset.size='mid';var m=document.getElementById('main');if(m){m.focus();m.scrollIntoView();}">Skip to content</a>
+
+<header id="topbar">
+  <div id="topbar-title">French Broad <span>SECTION 10 · HOT SPRINGS → DEL RIO</span></div>
+  <button type="button" class="top-btn" id="live-pill" aria-label="River level: loading. Open the Levels tab"><span class="dot" aria-hidden="true"></span><span class="txt">Level…</span></button>
+  <button type="button" class="top-btn" id="theme-btn" aria-label="Theme: Dark. Change theme" title="Theme: Dark, Light or Auto"><span class="theme-ic" data-ic="moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></span><span class="theme-ic" data-ic="sun" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></span><span class="theme-ic" data-ic="auto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></span></button>
+</header>
+
+<div id="map" role="region" aria-label="Map of Section 10. Every pin is also listed in the River and Town tabs."></div>
+
+<section id="panel" data-size="mid" aria-label="Guide">
+  <button type="button" id="sheet-handle" aria-label="Make the guide panel larger">Drag or tap to resize</button>
+  <div id="tabs" role="tablist" aria-label="Guide sections">
+    <button type="button" class="tab" role="tab" id="tab-river" data-tab="river" aria-selected="true" aria-controls="main">River</button>
+    <button type="button" class="tab" role="tab" id="tab-town" data-tab="town" aria-selected="false" aria-controls="main">Town</button>
+    <button type="button" class="tab" role="tab" id="tab-trip" data-tab="trip" aria-selected="false" aria-controls="main">Trip</button>
+    <button type="button" class="tab" role="tab" id="tab-levels" data-tab="levels" aria-selected="false" aria-controls="main">Levels</button>
+    <button type="button" class="tab" role="tab" id="tab-more" data-tab="more" aria-selected="false" aria-controls="main">More</button>
+  </div>
+  <div id="main" tabindex="-1" role="tabpanel" aria-labelledby="tab-river"></div>
+</section>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="restore-file" accept="application/json,.json" hidden>
+
+<script>
+const APP_VERSION = '7.0.0';
+const ui = { tab: 'river', card: null, query: '', cats: new Set(['put-out', 'rapid', 'scenic', 'history', 'access', 'notice']), diffs: new Set(['I', 'II']), edit: null };
+let milesWanted = true;
+const POINTS = [{"id":"p01","cat":"put-out","diff":null,"mi":0,"miAbout":false,"name":"NOC Hot Springs Put-in","lat":35.892974,"lng":-82.821964,"desc":"The main put-in for Section 10 at the Nantahala Outdoor Center river access, directly under the US-25/70 bridge in downtown Hot Springs. The Appalachian Trail crosses the river here. Parking available on river left (west bank).","nav":"From Bridge St, the NOC access and parking are on the north side just before the bridge. Carry boats down to the ramp under the bridge. Bridge St. Riffle begins immediately downstream of the pylons. A new bridge over the river is being built in Hot Springs, so watch for work zones near the put-in (last checked: December 2026).","approx":false,"src":"French Broad Paddle Trail map (NOC Hot Springs River Access)","facts":"Carry-in · parking · no restroom · managed by Nantahala Outdoor Center","wiki":"Hot_Springs,_North_Carolina"},{"id":"p02","cat":"rapid","diff":"I","mi":0,"miAbout":false,"name":"Bridge St. Riffle","lat":35.8936652,"lng":-82.822946,"desc":"A small riffle directly under the US-25/70 bridge at the put-in. The first feature you'll encounter, right at launch.","nav":"Choose a channel and avoid the bridge pylons. Multiple lines, so pick one before you're committed under the bridge.","approx":false,"src":"French Broad Paddle Trail map (Highway 25/70 bridge)"},{"id":"p03","cat":"scenic","diff":null,"mi":0.05,"miAbout":false,"name":"Spring Creek Confluence","lat":35.8935,"lng":-82.8228,"desc":"Spring Creek enters the French Broad right at Hot Springs, just upstream of the bridge. The geothermal hot springs flow through this creek, and the confluence carries a faint mineral warmth in colder months. The town is named for these springs, known to the Cherokee for centuries.","nav":"On river right (east bank) just above the put-in bridge. Visible from the water as a side channel. The Hot Springs Resort & Spa mineral baths draw from this same source.","approx":true},{"id":"p04","cat":"scenic","diff":null,"mi":0.1,"miAbout":false,"name":"Lover's Leap Overlook","lat":35.894,"lng":-82.8215,"desc":"A rocky bluff high above the east bank on the Appalachian Trail, offering panoramic views down the French Broad valley. A Cherokee legend gives the promontory its name. Three rocky overlooks are accessible via steep switchbacks from the riverbank. Visible as a dramatic cliff face from the water shortly after launch.","nav":"Look up river left (east bank) shortly after launching: the cliff rises sharply above the treetops. Not accessible from the water. The AT climbs from the riverbank via switchbacks.","approx":true},{"id":"p05","cat":"rapid","diff":"II","mi":0.5,"miAbout":false,"name":"Hot Springs Riffle","lat":35.899252,"lng":-82.829618,"desc":"The first real rapid below town. As the river bends left, the main current pushes against the right wall, creating eddy lines and boily water. Visible from River Road as you drove the shuttle.","nav":"Stay left of center to avoid the wall. The eddy lines are the main challenge: punch through decisively or ferry across early. At higher flows the wall hit becomes more aggressive.","approx":false,"src":"Owner's paddler map (Google My Maps)"},{"id":"p06","cat":"scenic","diff":null,"mi":1.5,"miAbout":true,"name":"Flatwater Meadows","lat":35.9015,"lng":-82.8419,"desc":"A long stretch of moving flatwater where the river widens through open mountain valley. Walls rise steeply on both sides. Prime fishing water: walleye, smallmouth bass, and the occasional musky in the eddies. Look for osprey, great blue heron, and kingfisher throughout. Some of the most remote-feeling paddling on the section.","nav":"Drift and take it in. Current moves you without effort at most flows. Work the eddies along the banks for smallmouth. Walleye are common here, so don't be surprised by a 40\"+ musky following a lure in.","approx":true},{"id":"p07","cat":"scenic","diff":null,"mi":2.4,"miAbout":true,"name":"Fishing Flats","lat":35.911,"lng":-82.852,"desc":"The broad, slow bends through the middle flatwater section are among the best fishing on Section 10. Walleye and smallmouth hold in the deeper pools on river bends. Musky are occasionally hooked while bass fishing. Bank fishing is limited by the steep terrain, so boat access is the advantage here.","nav":"Slow down and fish the inside bends and rock eddies. The river is wide enough that long casts across the river can reach holding water on the far bank. Walleye are most active in low-light conditions.","approx":true},{"id":"p08","cat":"rapid","diff":"II","mi":4.05,"miAbout":false,"name":"Murray Branch Upper Shoal","lat":35.921664,"lng":-82.869774,"desc":"A more complex shallow shoal with converging currents, boils, and eddy lines. The river braids across a wide rocky bed. Visible from River Road as you drove shuttle.","nav":"Best line right of center, heading right. Converging currents can push you sideways, so read it from above and commit to a line. Murray Branch Recreation Area is visible on river left just downstream.","approx":false,"src":"Owner's paddler map (Google My Maps)"},{"id":"p09","cat":"put-out","diff":null,"mi":4.3,"miAbout":false,"name":"Murray Branch Recreation Area","lat":35.920241,"lng":-82.87398,"desc":"An established USFS river access point about 4 miles from Hot Springs. A good take-out for a shorter float or a mid-trip put-in that skips the long flatwater above. Picnic shelter, accessible fishing pier, restrooms (seasonal).","nav":"River left (west bank). Look for the concrete ramp and picnic shelter. Good gut-check point before committing to the lower section. From here to Paint Rock is where the real action begins.","approx":false,"src":"French Broad Paddle Trail map","facts":"Carry-in · parking · restroom · Pisgah National Forest"},{"id":"p10","cat":"rapid","diff":"I","mi":4.4,"miAbout":false,"name":"Murray Branch Lower Shoal","lat":35.919101,"lng":-82.874971,"desc":"A shallow shoal rapid immediately below the Murray Branch access point. More straightforward than the upper shoal.","nav":"Best run down the right. Open at most levels; watch the shallows at low water.","approx":false,"src":"Owner's paddler map (Google My Maps)"},{"id":"p11","cat":"access","diff":null,"mi":5.5,"miAbout":false,"name":"Huff Island Dispersed Camp","lat":35.934585,"lng":-82.889085,"desc":"A large island splits the river. This is an official French Broad Paddle Trail dispersed camping site. At the downstream tip is a small beach, a good lunch or rest stop. Occupied on summer weekends.","nav":"Either channel around the island works. The camp is on the island itself. The tip beach is visible from the water. On the 2023 overnight trip, the beach at the tip was occupied, so continuing downstream to camp across from Paint Rock is a good backup.","approx":false,"src":"French Broad Paddle Trail map"},{"id":"p12","cat":"put-out","diff":null,"mi":6.75,"miAbout":false,"name":"Paint Rock Creek Rd. Put-in","lat":35.94483,"lng":-82.89891,"desc":"The standard put-in for the most active stretch. River right where Paint Rock Road turns sharply away from the French Broad. Room for a handful of cars. Mountain biking access from here as well. This marks the start of the Paint Rock canyon.","nav":"River right where the road bends sharply away. Park in the pull-off before the curve. Put in here to skip ~6 miles of flatwater and arrive directly at the canyon. 6.4 miles from Hot Springs via River Road.","approx":false,"src":"Owner's paddler map (Google My Maps)"},{"id":"p13","cat":"rapid","diff":"I","mi":7.35,"miAbout":false,"name":"Paint Rock Bluff Rapid","lat":35.9432365,"lng":-82.9091246,"desc":"A small riffle that carries you into the spectacular Paint Rock bluffs. The gorge walls close in dramatically here. Multiple clean lines available.","nav":"Left or right of center rocks: many options. A relaxed Class I that delivers you into the canyon. Slow down and look up.","approx":false,"src":"Owner's paddler map (Google My Maps)"},{"id":"p14","cat":"history","diff":null,"mi":6.75,"miAbout":true,"name":"Paint Rock Pictographs","lat":35.944945,"lng":-82.899021,"desc":"A cliff about 107 feet high at the NC/TN state line, painted with red and yellow rectilinear designs by Native Americans around 2500 BC (North Carolina historical marker P-27). Surveyor John Strother measured the rock in 1799. Centuries of campfire soot have faded the paintings, and it takes a sharp eye to find them. The French Broad crosses into Tennessee here.","nav":"This pin marks the Paint Rock river access. The paintings are on the cliff on the far side of River Road from the river: from the parking where the gravel road curves sharply, walk back about 50 yards and look up about 30 feet at the cliff across the road. The Forest Service has closed the cliff area to protect it through May 1, 2035 (about 9 acres north of River Road in NC, and 11 acres between the river and the Paint Rock Trail in TN), so view it from the road and do not climb. Last checked: December 2026.","checked":"December 2026","approx":false,"src":"French Broad Paddle Trail map (Paint Rock access)","facts":"Carry-in · parking · no restroom · Cherokee National Forest"},{"id":"p15","cat":"access","diff":null,"mi":6.85,"miAbout":true,"name":"Paint Rock Camp / Beach","lat":35.9432,"lng":-82.9006,"desc":"A small beach and primitive camping spot just below the bluffs, directly across from Paint Rock. Best at flows below 3,000 cfs. At 2,000 cfs there's room for two 4-person tents on a slight rise plus a larger spot further in; bring loppers for the overgrown areas. A remarkable overnight location in a spectacular canyon setting.","nav":"River left, just below the pictograph cliff. Beach visible from the water. At higher flows the beach shrinks. The 2023 overnight trip camped here after finding Huff Island occupied: a cool spot in a cool location.","approx":true},{"id":"p16","cat":"put-out","diff":null,"mi":7.1,"miAbout":true,"name":"Paint Rock Take-out","lat":35.943,"lng":-82.904,"desc":"The primary take-out for the Hot Springs → Paint Rock float. Parking pull-offs along River Road on the west bank where the road runs tight alongside the water, just below the bluffs. Several pull-off spots available.","nav":"River right (west bank) where River Road runs close to the water below the bluffs. Look for pull-offs and have your shuttle vehicle waiting here. If you can hear whitewater (Railroad Ledge), you've gone slightly too far.","approx":true},{"id":"p17","cat":"rapid","diff":"II","mi":7.65,"miAbout":false,"name":"Railroad Ledge","lat":35.938511,"lng":-82.907183,"desc":"A nearly river-wide rocky ledge directly under a railroad trestle, just past the NC/TN border. One of the most distinctive features of the lower section; the trestle creates a visual frame over the rapid.","nav":"Windows throughout the ledge for clean lines. Far left against the shore avoids the ledge for an easy exit. Center and right run the features. Watch your paddle height under the trestle overhead.","approx":false,"src":"Owner's paddler map (Google My Maps)"},{"id":"p18","cat":"access","diff":null,"mi":8.55,"miAbout":false,"name":"Weaver's Bend Dispersed Camp","lat":35.930454,"lng":-82.907701,"desc":"An official French Broad Paddle Trail dispersed camping site at Weaver's Bend in Cherokee National Forest (Tennessee side). The most reliable overnight stop on the section, with established fire ring and clearing. The broad meander gives one of the most sweeping river views on the lower float.","nav":"River left at the prominent bend. Look for the clearing and fire ring. Cherokee National Forest: pack everything out. Multiple spots across the bend; the first downstream is most established.","approx":false,"src":"French Broad Paddle Trail map"},{"id":"p19","cat":"rapid","diff":"II","mi":9.55,"miAbout":false,"name":"Island Falls","lat":35.938101,"lng":-82.916266,"desc":"First of the three major rapids on the lower Tennessee section. The river splits around a central island formed by a large rock pile. Right side is rocky and shallow. Left side offers two channels: the far left shore is easier; the channel beside the island drops into a wave train.","nav":"Stay left. Far left of the island is the mellow Class I line. Channel next to the island has a steeper ramp into a short wave train. Avoid right at lower flows (rocky, shallow). River reconverges around a second island downstream; either side is fine.","approx":false,"src":"Owner's paddler map (Google My Maps)"},{"id":"p20","cat":"rapid","diff":"I","mi":10.15,"miAbout":false,"name":"Upper Brush Creek","lat":35.940971,"lng":-82.926287,"desc":"A straightforward rapid below Brush Creek's confluence with the French Broad. Multiple workable lines, more forgiving than Lower Brush Creek immediately downstream.","nav":"Far left is the mellow Class I line. Center has more action and splashy waves. Good warm-up for Lower Brush Creek, so keep momentum and eyes ahead.","approx":false,"src":"Owner's paddler map (Google My Maps)"},{"id":"p21","cat":"rapid","diff":"II","mi":10.35,"miAbout":false,"name":"Lower Brush Creek","lat":35.939642,"lng":-82.930064,"desc":"The most technical rapid on the section. A challenging rock fence at the exit demands an attentive line. Can be pushed to Class II+ or III- by running the left side through several holes. The exit rock fence is the crux regardless of entry line.","nav":"Start right: easier entry, avoids the holes on the left. Once past the upper section, work LEFT early for the exit slot through the rock fence. Current deflects hard through a swirly slot, so give yourself time to make the move. Do NOT swim above the rock fence. Scoutable from river left before entry.","approx":false,"src":"Owner's paddler map (Google My Maps)"},{"id":"p22","cat":"rapid","diff":"II","mi":10.65,"miAbout":false,"name":"Briggs Falls","lat":35.936064,"lng":-82.932188,"desc":"The biggest ledge on the section and the final major rapid. Multiple lines from Class I+ to Class II depending on route and level. At high flows, holes form center and right. The most visually dramatic rapid on the float.","nav":"Far left offers a Class I+ route around the main ledge. Left of center finds a tongue into splashy waves, the standard fun line. Center has the steepest drop. At flows above 3,000 cfs, scout from river left. Flatwater to Wolf Creek after this.","approx":false,"src":"Owner's paddler map (Google My Maps)"},{"id":"p23","cat":"put-out","diff":null,"mi":12.95,"miAbout":false,"name":"Wolf Creek Take-out (TN)","lat":35.922212,"lng":-82.963075,"desc":"The main Tennessee-side take-out at the official FBPT boat ramp just below the Wolf Creek Bridge on TN-70. Established ramp with dirt parking. Good option if extending the float into Tennessee for a longer day or overnight trip.","nav":"Look for a shallow island just above the take-out; take the small channel to the right of the island to reach the ramp on river left. From Newport TN, take US-25S/70E for 15.4 miles past Del Rio; just before Wolf Creek, the bridge is overhead and the ramp is 0.1 mi before it.","approx":false,"src":"French Broad Paddle Trail map","facts":"Carry-in · parking · no restroom · Cherokee National Forest"},{"id":"t01","cat":"town","diff":null,"mi":null,"miAbout":false,"name":"Big Pillow Brewing","kind":"Brewery","lat":35.8936153,"lng":-82.8266066,"desc":"Hot Springs' craft brewery, named for a rapid on the French Broad. Food comes from the Grey Eagle Taqueria, with indoor and outdoor tables and regular live music. The natural stop after the float.","nav":"On Andrews Ave N, facing the railroad tracks, a short walk from the put-in. Closed Mondays; open from noon the rest of the week, with shorter hours in winter. Check their page for this week's hours and music.","url":"https://www.facebook.com/bigpillowbrewing","urlLabel":"Facebook page","checked":"December 2026","approx":false,"src":"US Census geocoder, from the street address (27 Andrews Ave N)"},{"id":"t02","cat":"town","diff":null,"mi":null,"miAbout":false,"name":"Smoky Mountain Diner","kind":"Diner","lat":35.8914014,"lng":-82.8305103,"desc":"A classic diner on the Appalachian Trail, popular with hikers and locals. Breakfast, lunch and supper: biscuits, burgers and daily specials. The easy pre-float breakfast.","nav":"70 Lance Ave, Hot Springs. Hours: Mon, Tue, Thu and Fri 6:30am to 7pm; Wed 6:30am to 2pm; Sat 7am to 2pm; closed Sunday.","url":"https://www.facebook.com/Smoky-Mountain-Diner-153411231377293/","urlLabel":"Facebook page","checked":"December 2026","approx":false,"src":"US Census geocoder, from the street address (70 Lance Ave)"},{"id":"t03","cat":"town","diff":null,"mi":null,"miAbout":false,"name":"Vinyl Pies","kind":"Pizza","lat":35.8930409,"lng":-82.826592,"desc":"Brick-oven pizza and fresh salads downtown, between the Hot Springs Library and Vaste Riviere Provisions.","nav":"164 Bridge St, Hot Springs. Hours: Thu to Tue 11am to 8pm (Fri and Sat until 9pm); closed Wednesday. Good for a post-float dinner.","url":"https://www.facebook.com/vinylpiespizza","urlLabel":"Facebook page","checked":"December 2026","approx":false,"src":"US Census geocoder, from the street address (164 Bridge St)"},{"id":"t04","cat":"town","diff":null,"mi":null,"miAbout":false,"name":"Spring Creek Tavern","kind":"Tavern","lat":35.8931071,"lng":-82.826433,"desc":"A hiker-friendly tavern on the Appalachian Trail with a big deck over Spring Creek: wood-fired pizza, burgers, wraps and local beer on tap. Rebuilt after Hurricane Helene and reopened in fall 2025.","nav":"145 Bridge St, Hot Springs. Hours: Wed and Thu 11am to 9pm, Fri and Sat 11am to 10pm, Sun 11am to 9pm; closed Monday and Tuesday. A good option if Big Pillow is packed after the float.","url":"https://www.facebook.com/TheSpringCreekTavern/","urlLabel":"Facebook page","checked":"December 2026","approx":false,"src":"US Census geocoder, from the street address (145 Bridge St)"},{"id":"t05","cat":"town","diff":null,"mi":null,"miAbout":false,"name":"Vaste Riviere Provisions","kind":"Café","lat":35.8930195,"lng":-82.8266435,"desc":"An upscale café, wine shop and gourmet grocery: sandwiches, homemade plates, craft beer, wine and picnic food. It reopened downtown on September 26, 2025, after Helene flooding. Its second space, the Outpost, is at Pine Hall, 64 S Spring St.","nav":"158 Bridge St, Hot Springs. Hours: Mon and Thu 11am to 5pm, Fri and Sat 11am to 7pm, Sun brunch 10am to 4pm; closed Tuesday and Wednesday. Handy for a river lunch.","url":"https://www.facebook.com/profile.php?id=100088583163457","urlLabel":"Facebook page","checked":"December 2026","approx":false,"src":"US Census geocoder, from the street address (158 Bridge St)"},{"id":"t06","cat":"town","diff":null,"mi":null,"miAbout":false,"name":"Iron Horse Station","kind":"Restaurant","lat":35.8922706,"lng":-82.8259285,"desc":"A landmark 1890s inn, restaurant and tavern, listed on the National Register of Historic Places. Reopened under new owners in spring 2026.","nav":"24 Andrews Ave S, Hot Springs. Breakfast Fri and Sat 7am to 10:30am, Sunday breakfast buffet 8am to 10:30am. Lunch and supper 11:30am to 8pm Sun to Thu, until 9pm Fri and Sat.","url":"https://www.facebook.com/theironhorsestation/","urlLabel":"Facebook page","checked":"December 2026","approx":false,"src":"US Census geocoder, from the street address (24 Andrews Ave S)"},{"id":"t07","cat":"town","diff":null,"mi":null,"miAbout":false,"name":"Bluff Mountain Outfitters","kind":"Outfitter","lat":35.8922965,"lng":-82.8282946,"desc":"The outfitter stop in Hot Springs: hiking and camping gear, hiker food, maps, fuel by the ounce and shuttle referrals. It moved to a new downtown shop after Helene.","nav":"88 Bridge St, Hot Springs. Hours: Mon to Sat 9:30am to 5:30pm, Sun 10am to 5pm. If you forgot something for the float or need a shuttle referral, start here.","url":"https://www.facebook.com/Bluff-Mountain-Outfitters-258122334238345/","urlLabel":"Facebook page","checked":"December 2026","approx":false,"src":"US Census geocoder, from the street address (88 Bridge St)"},{"id":"t08","cat":"town","diff":null,"mi":null,"miAbout":false,"name":"Hillbilly Market","kind":"Supplies","lat":35.8893,"lng":-82.8256,"desc":"A market and deli for sandwiches, cold drinks, snacks and beer to go. It opens early, so it suits a dawn start.","nav":"Hours: weekdays 6am to 7pm, Sat and Sun 8am to 7pm. See the map pin for its location.","url":"https://www.facebook.com/Hillbilly-Market-Deli-1336383353087870/","urlLabel":"Facebook page","checked":"December 2026","approx":true},{"id":"t09","cat":"town","diff":null,"mi":null,"miAbout":false,"name":"Dollar General","kind":"Supplies","lat":35.891484,"lng":-82.8303267,"desc":"Basic groceries, first aid, household items and snacks. The last-resort supply stop in town, with the longest hours.","nav":"Hot Springs. Open daily 8am to 10pm. Useful for forgotten basics: sunscreen, zip-top bags, snacks.","url":"https://www.hotspringsnc.org/hot-springs-nc-business-hours/","urlLabel":"Hot Springs business hours","checked":"December 2026","approx":false,"src":"US Census geocoder, from the street address (50 Lance Ave)"},{"id":"t10","cat":"town","diff":null,"mi":null,"miAbout":false,"name":"Hot Springs Resort & Spa Campground","kind":"Camping","lat":35.893129,"lng":-82.824063,"desc":"The resort's campground on the French Broad in town, open daily: RV sites, riverside tent sites with electricity, and primitive tent sites away from the river. The resort's mineral water tubs are open for soaks; reserve ahead.","nav":"315 Bridge St, Hot Springs. Walk to the put-in, restaurants and the outfitter. Check the resort's website for current rates.","url":"https://www.nchotsprings.com/","urlLabel":"Website","checked":"December 2026","approx":false,"src":"French Broad Paddle Trail map (Hot Springs Campground)"},{"id":"t11","cat":"town","diff":null,"mi":null,"miAbout":false,"name":"Paint Rock Farm Glamping","kind":"Camping","lat":35.9306731,"lng":-82.8898141,"desc":"Glamping cabins and tent sites on about 160 private acres overlooking the French Broad, about 6 miles from downtown Hot Springs and close to the shuttle route to the Paint Rock put-in.","nav":"1295 Paint Rock Rd, Hot Springs. Book ahead; see the farm's website for units and rates.","url":"https://www.paintrockfarm.com/","urlLabel":"Website","checked":"December 2026","approx":false,"src":"US Census geocoder, from the street address (1295 Paint Rock Rd)"},{"id":"n01","cat":"notice","diff":null,"mi":0.0,"miAbout":true,"name":"US-25/70 Bridge Replacement","kind":"Construction","lat":35.8936652,"lng":-82.822946,"desc":"The Highway 25/70 bridge over the French Broad in Hot Springs is being replaced, right at the Section 10 put-in.","nav":"Expect work zones, equipment and possible closures around the put-in and Bridge St. Riffle. Check the Hot Springs recovery updates before you go.","url":"https://www.hotspringsnc.org/updates-during-flood-recovery/","urlLabel":"Hot Springs recovery updates","checked":"December 2026","approx":false,"src":"French Broad Paddle Trail map (Construction Projects)"},{"id":"c02","cat":"access","diff":null,"mi":8.4,"miAbout":true,"name":"Weaver Bend Campsite 2","lat":35.930489,"lng":-82.902525,"desc":"One of the French Broad Paddle Trail's Weaver Bend dispersed campsites in Cherokee National Forest. No facilities.","nav":"Pack everything out. Sites near Weaver's Bend fill on summer weekends, so have a backup in mind.","approx":false,"src":"French Broad Paddle Trail map (Weaver Bend Dispersed Camping)","facts":"Dispersed camping · no facilities · Cherokee National Forest"},{"id":"c03","cat":"access","diff":null,"mi":9.2,"miAbout":true,"name":"Weaver Bend Campsite 3","lat":35.934169,"lng":-82.910514,"desc":"One of the French Broad Paddle Trail's Weaver Bend dispersed campsites in Cherokee National Forest. No facilities.","nav":"Pack everything out. Sites near Weaver's Bend fill on summer weekends, so have a backup in mind.","approx":false,"src":"French Broad Paddle Trail map (Weaver Bend Dispersed Camping)","facts":"Dispersed camping · no facilities · Cherokee National Forest"},{"id":"c04","cat":"access","diff":null,"mi":9.6,"miAbout":true,"name":"Weaver Bend Campsite 4","lat":35.938983,"lng":-82.916085,"desc":"One of the French Broad Paddle Trail's Weaver Bend dispersed campsites in Cherokee National Forest. No facilities.","nav":"Pack everything out. Sites near Weaver's Bend fill on summer weekends, so have a backup in mind.","approx":false,"src":"French Broad Paddle Trail map (Weaver Bend Dispersed Camping)","facts":"Dispersed camping · no facilities · Cherokee National Forest"},{"id":"c05","cat":"access","diff":null,"mi":9.8,"miAbout":true,"name":"Weaver Bend Campsite 5","lat":35.940001,"lng":-82.918163,"desc":"One of the French Broad Paddle Trail's Weaver Bend dispersed campsites in Cherokee National Forest. No facilities.","nav":"Pack everything out. Sites near Weaver's Bend fill on summer weekends, so have a backup in mind.","approx":false,"src":"French Broad Paddle Trail map (Weaver Bend Dispersed Camping)","facts":"Dispersed camping · no facilities · Cherokee National Forest"},{"id":"c06","cat":"access","diff":null,"mi":10.4,"miAbout":true,"name":"Weaver Bend Campsite 6","lat":35.941383,"lng":-82.927857,"desc":"One of the French Broad Paddle Trail's Weaver Bend dispersed campsites in Cherokee National Forest. No facilities.","nav":"Pack everything out. Sites near Weaver's Bend fill on summer weekends, so have a backup in mind.","approx":false,"src":"French Broad Paddle Trail map (Weaver Bend Dispersed Camping)","facts":"Dispersed camping · no facilities · Cherokee National Forest"},{"id":"x01","cat":"put-out","diff":null,"mi":17.8,"miAbout":true,"name":"Highway 107 Take-out (Del Rio, TN)","lat":35.9244495,"lng":-83.0205507,"desc":"American Whitewater's take-out for the full Hot Springs to Highway 107 at Del Rio run (Class I to III, 17.8 mi), about 4.8 miles below Wolf Creek.","nav":"This guide has no rapid notes below Wolf Creek. Scout what you cannot see, and check American Whitewater's reach page for current reports.","url":"https://www.americanwhitewater.org/content/River/view/river-detail/1750/main","urlLabel":"American Whitewater reach","approx":false,"src":"Owner's paddler map (Google My Maps) (\"Optional Take-out\")"},{"id":"x02","cat":"put-out","diff":null,"mi":19.1,"miAbout":true,"name":"Sandbar River Access (TN)","lat":35.9186254,"lng":-83.040036,"desc":"A Cherokee National Forest carry-in access on the French Broad Paddle Trail, about 1.3 miles below the Highway 107 take-out.","nav":"This guide has no rapid notes below Wolf Creek. Scout what you cannot see.","approx":false,"src":"French Broad Paddle Trail map","facts":"Carry-in · parking · no restroom · Cherokee National Forest"}];
+const FBPT_MILES = [[108, 35.8875, -82.821132], [109, 35.899213, -82.829368], [110, 35.901409, -82.84185], [111, 35.914069, -82.850322], [112, 35.924446, -82.862367], [113, 35.919425, -82.877192], [114, 35.931578, -82.884554], [115, 35.941266, -82.896208], [116, 35.941561, -82.908958], [117, 35.929179, -82.902292], [118, 35.937085, -82.914243], [119, 35.939553, -82.930245], [120, 35.928084, -82.939444], [121, 35.923098, -82.95523], [122, 35.924617, -82.9705], [123, 35.91345, -82.976583], [124, 35.910902, -82.988047], [125, 35.922103, -82.998995], [126, 35.925643, -83.016005], [127, 35.91856, -83.030357], [128, 35.924441, -83.042864]];           // French Broad Paddle Trail mile markers (official points)
+const FBPT_OFFSET = 108.5;              // Paddle Trail mile at the Hot Springs put-in (checked against the sourced pins)
+const PACE_MPH = 2;                     // owner's chosen paddling pace for float times
+const FAMILY = [{"name": "North Hall Park Field Guide", "note": "Plants and animals of North Hall Park, Gainesville, Georgia", "url": "https://beneathtrees.org/NorthHallPark_FieldGuide/"}, {"name": "Oak Hollow Park Field Guide", "note": "Plants and animals of Oak Hollow Park, North Huntingdon, Pennsylvania", "url": "https://beneathtrees.org/Oak_Hollow_Park_Field_Guide/"}, {"name": "Laurel Park Guide", "note": "Plants and animals of Laurel Park on Lake Lanier, Georgia", "url": "https://beneathtrees.org/Laurel_Park_Guide/"}, {"name": "Ridgeway Trail Guide", "note": "Plants and animals of Ridgeway at Carters Lake, Georgia", "url": "https://beneathtrees.org/Ridgeway_Trail_Guide/"}, {"name": "Woodring Branch Trail Guide", "note": "Plants and animals of Woodring Branch at Carters Lake, Georgia", "url": "https://beneathtrees.org/Woodring_Branch_Trail_Guide/"}];
+const GAUGE = { site: '03454500', nws: 'hspn7' };
+const BANDS = [
+  { max: 800,  label: 'Too low',  color: '#7a3a10', desc: 'Significant dragging on shoals. Lower Brush Creek becomes a rocky obstacle. Not recommended.', range: 'under 800 cfs, about 1.5 ft' },
+  { max: 1200, label: 'Marginal', color: '#8f530c', desc: 'Runnable but scrappy. Rock gardens, tight lines on rapids. Experienced paddlers only at the low end.', range: '800 to 1,200 cfs, about 1.8 to 2.2 ft' },
+  { max: 2000, label: 'Good',     color: '#356b2b', desc: 'Comfortable float. All rapids clean with clear lines. Beaches accessible. Paint Rock camp usable.', range: '1,200 to 2,000 cfs, about 2.2 to 3.0 ft' },
+  { max: 3000, label: 'Ideal',    color: '#25632a', desc: 'Sweet spot. Wave trains on all rapids, and the flatwater moves well. A trip report on awetstate.com floated it at 2,800 cfs. Paint Rock camp is good below 3,000.', range: '2,000 to 3,000 cfs, about 3.0 to 3.8 ft' },
+  { max: 4500, label: 'High',     color: '#8a4700', desc: 'Holes forming at Briggs Falls and Lower Brush Creek. Pushy throughout. Experienced paddlers only. Paint Rock beach submerged.', range: '3,000 to 4,500 cfs, about 3.8 to 5.5 ft' },
+  { max: Infinity, label: 'Avoid', color: '#9c2818', desc: 'Rapidly increasing hazards. Dangerous strainers, eddies washing out. Do not float without expert whitewater experience.', range: 'over 4,500 cfs, about 5.5 ft and up' }
+];
+const FLOOD = { action: 7.5, flood: 9.5, moderate: 16, major: 21 };
+const CATS = {
+  'put-out': { label: 'Put-in/Out', color: '#2a7a4a', dot: '#3fa76a', name: 'Put-in or take-out' },
+  'rapid':   { label: 'Rapids', color: '#d4621a', dot: '#d4621a', name: 'Rapid' },
+  'scenic':  { label: 'Scenic', color: '#2d6a8f', dot: '#4e9abf', name: 'Scenic' },
+  'history': { label: 'History', color: '#7a4f9a', dot: '#9a74ba', name: 'History' },
+  'access':  { label: 'Camps', color: '#5a7a47', dot: '#7d9e69', name: 'Camp or access' },
+  'notice':  { label: 'Notices', color: '#a3700a', dot: '#d19a1c', name: 'Notice' },
+  'town':    { label: 'Town', color: '#b5651d', dot: '#d0782a', name: 'Hot Springs town' }
+};
+const GLYPH = {
+  'put-out': '<path d="M4 15h16M7 15l2-6h6l2 6M12 9V4l4 2-4 2" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  'rapid':   '<path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"/>',
+  'scenic':  '<path d="M3 19l6-9 4 5 3-3 5 7z" fill="white"/><circle cx="17" cy="6" r="2" fill="white"/>',
+  'history': '<path d="M5 20h14M7 20V9M12 20V9M17 20V9M4 9l8-5 8 5z" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/>',
+  'access':  '<path d="M3 20L12 5l9 15zM12 12l-3 8M12 12l3 8" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/>',
+  'notice':  '<path d="M12 4L2 20h20zM12 10v5M12 17.5v.5" fill="none" stroke="white" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>',
+  'town':    '<path d="M4 11l8-6 8 6M6 10v9h12v-9M10 19v-5h4v5" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/>',
+  'mine':    '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="white"/>'
+};
+const SECTIONS = [
+  { title: 'Hot Springs', range: [0, 1] }, { title: 'Upper Flatwater', range: [1, 4.5] },
+  { title: 'Paint Rock Approach', range: [4.5, 7.5] }, { title: 'Lower Section (TN)', range: [7.5, 13] },
+  { title: 'Below Wolf Creek (TN)', range: [13, 40] }
+];
+
+// ── SMALL HELPERS ───────────────────────────────────────────────────────────
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const byId = id => POINTS.find(p => p.id === id) || myPins().find(p => p.id === id);
+function store(key, val) { try { if (val === undefined) { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return val === undefined ? null : false; } }
+let toastTimer = null;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3400); }
+function icon(cat, size) { const c = (CATS[cat] || { color: '#1f5a7c' }).color; return `<svg viewBox="0 0 24 24" width="${size || 16}" height="${size || 16}" aria-hidden="true">${GLYPH[cat] || GLYPH.mine}</svg>`; }
+function miText(p) { if (p.mi === null || p.mi === undefined) return ''; return (p.miAbout ? 'about ' : '') + 'mi ' + p.mi.toFixed(p.mi % 1 && (p.mi * 10) % 1 ? 2 : 1); }
+function miles(a, b) { const R = 3958.8, r = Math.PI / 180; const dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function hm(hours) { const m = Math.round(hours * 60); return (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) + ' min'; }
+function band(cfs) { return BANDS.find(b => cfs < b.max); }
+
+// ── MAP ──────────────────────────────────────────────────────────────────────
+const BASES = {
+  topo: { label: 'Topo', url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', sub: 'abc', max: 17,
+    attr: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM. Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' },
+  sat: { label: 'Satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', sub: '', max: 18,
+    attr: 'Imagery &copy; <a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics, and the GIS User Community' }
+};
+const map = L.map('map', { zoomControl: true });
+const baseLayers = {};
+Object.entries(BASES).forEach(([k, b]) => { baseLayers[b.label] = L.tileLayer(b.url, { attribution: b.attr, subdomains: b.sub || 'abc', maxZoom: b.max, maxNativeZoom: b.max }); baseLayers[b.label]._key = k; });
+let baseKey = store('fb.base.v1') || 'topo'; if (!BASES[baseKey]) baseKey = 'topo';
+baseLayers[BASES[baseKey].label].addTo(map);
+map.on('baselayerchange', e => { baseKey = e.layer._key; store('fb.base.v1', baseKey); if (ui.tab === 'more') render(); });
+const milesLayer = L.layerGroup().addTo(map), mineLayer = L.layerGroup().addTo(map);
+L.control.layers(Object.fromEntries(Object.entries(baseLayers)), { 'Paddle Trail mile markers': milesLayer, 'My pins': mineLayer }, { position: 'topright' }).addTo(map);
+L.control.scale({ imperial: true, metric: false, position: 'bottomleft' }).addTo(map);
+
+function pinIcon(cat, diff, mine) {
+  const color = mine ? '#4f3fb8' : (cat === 'rapid' && diff ? (diff === 'I' ? '#c98a1e' : '#d4621a') : CATS[cat].color);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="36" viewBox="0 0 28 36" aria-hidden="true"><path d="M14 0C6.3 0 0 6.3 0 14c0 9.3 14 22 14 22s14-12.7 14-22C28 6.3 21.7 0 14 0z" fill="${color}" stroke="white" stroke-width="2"/><g transform="translate(5 5) scale(0.75)">${GLYPH[mine ? 'mine' : cat]}</g></svg>`;
+  return L.divIcon({ html: svg, className: '', iconSize: [28, 36], iconAnchor: [14, 36], popupAnchor: [0, -34] });
+}
+function pinLabel(p) {
+  const kind = p.mine ? 'My pin' : (p.diff ? 'Class ' + p.diff + ' rapid' : CATS[p.cat].name);
+  return `${p.name}: ${kind}${p.mi !== null && p.mi !== undefined ? ', ' + miText(p).replace('mi ', 'river mile ') : p.cat === 'town' ? ', Hot Springs' : ''}`;
+}
+const markers = {};
+function addMarker(p, layer) {
+  const m = L.marker([p.lat, p.lng], { icon: pinIcon(p.cat, p.diff, p.mine), title: p.name, alt: p.name, keyboard: true });
+  m.on('add', () => { const el = m.getElement(); if (el) { el.setAttribute('aria-label', pinLabel(p)); el.setAttribute('role', 'button'); } });
+  m.on('click', () => openCard(p.id, true));
+  m.on('keypress', e => { if (e.originalEvent && (e.originalEvent.key === 'Enter' || e.originalEvent.key === ' ')) openCard(p.id, true); });
+  markers[p.id] = m;
+  if (layer) m.addTo(layer);
+  return m;
+}
+POINTS.forEach(p => addMarker(p));
+FBPT_MILES.forEach(([n, lat, lng]) => L.marker([lat, lng], { icon: L.divIcon({ html: `<div class="mile-label">${n}</div>`, className: '', iconSize: [30, 18], iconAnchor: [15, 9] }), keyboard: false, interactive: false, title: 'Paddle Trail mile ' + n }).addTo(milesLayer));
+map.on('zoomend', () => { const show = map.getZoom() >= 12; if (show && !map.hasLayer(milesLayer) && milesWanted) milesLayer.addTo(map); if (!show && map.hasLayer(milesLayer)) { milesWanted = true; map.removeLayer(milesLayer); } });
+map.on('overlayremove', e => { if (e.layer === milesLayer && map.getZoom() >= 12) milesWanted = false; });
+map.on('overlayadd', e => { if (e.layer === milesLayer) milesWanted = true; });
+function fitRiver() {
+  const pts = POINTS.filter(p => p.cat !== 'town' && p.mi !== null && p.mi <= 13);
+  map.fitBounds(L.latLngBounds(pts.map(p => [p.lat, p.lng])).pad(0.05), { animate: false });
+}
+fitRiver();
+
+// Map tools: where am I, and drop a pin.
+const Tools = L.Control.extend({ options: { position: 'topleft' }, onAdd() {
+  const d = L.DomUtil.create('div', 'map-tools');
+  d.innerHTML = `<button type="button" class="map-tool" id="gps-btn" aria-pressed="false" aria-label="Where am I on the river" title="Where am I on the river">◎</button>
+    <button type="button" class="map-tool" id="addpin-btn" aria-label="Add my own pin here" title="Add my own pin">＋</button>`;
+  L.DomEvent.disableClickPropagation(d); return d; } });
+map.addControl(new Tools());
+
+// ── FILTERS ──────────────────────────────────────────────────────────────────
+function visible(p) {
+  if (p.cat === 'town') return ui.cats.has('town') || ui.tab === 'town';
+  if (!ui.cats.has(p.cat)) return false;
+  if (p.cat === 'rapid' && !ui.diffs.has(p.diff)) return false;
+  return true;
+}
+function syncMarkers() { POINTS.forEach(p => { const m = markers[p.id], v = visible(p); if (v && !map.hasLayer(m)) m.addTo(map); if (!v && map.hasLayer(m)) map.removeLayer(m); }); }
+
+// ── RIVER MILES from the Paddle Trail mile markers (official points). The river itself shows on the base maps. ──
+function buildLine(pts) {
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + miles(pts[i - 1], pts[i]));
+  const line = { pts, cum };
+  const s = project(line, [POINTS[0].lat, POINTS[0].lng]); line.start = s.along;
+  return line;
+}
+function project(line, ll) {
+  // nearest point on the line (flat-earth math is fine at this scale)
+  const k = Math.cos(ll[0] * Math.PI / 180); let best = { d: Infinity, along: 0 };
+  for (let i = 1; i < line.pts.length; i++) {
+    const a = line.pts[i - 1], b = line.pts[i];
+    const ax = a[1] * k, ay = a[0], bx = b[1] * k, by = b[0], px = ll[1] * k, py = ll[0];
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1e-12;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L2));
+    const q = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+    const d = miles(ll, q);
+    if (d < best.d) best = { d, along: line.cum[i - 1] + t * (line.cum[i] - line.cum[i - 1]), q };
+  }
+  return best;
+}
+const fbptLine = buildLine(FBPT_MILES.map(m => [m[1], m[2]]));
+fbptLine.start = 0; // mile 108 is the first point; river mile = along + 108 - offset
+function riverMileAt(ll) {
+  // Position between the two nearest markers, read in Paddle Trail miles (one marker per river mile).
+  const p = project(fbptLine, ll); let i = 1; while (i < fbptLine.cum.length - 1 && fbptLine.cum[i] < p.along) i++;
+  const seg = fbptLine.cum[i] - fbptLine.cum[i - 1] || 1, t = (p.along - fbptLine.cum[i - 1]) / seg;
+  const mile = FBPT_MILES[i - 1][0] + t * (FBPT_MILES[i][0] - FBPT_MILES[i - 1][0]);
+  return { mi: mile - FBPT_OFFSET, off: p.d };
+}
+
+// ── STORAGE: my pins and river log ──────────────────────────────────────────
+const PINS_KEY = 'fb.pins.v1', LOG_KEY = 'fb.log.v1', TRIP_KEY = 'fb.trip.v1';
+const myPins = () => (store(PINS_KEY) || []).map(p => Object.assign({ mine: true, cat: 'mine', diff: null, mi: null }, p));
+const myLog = () => store(LOG_KEY) || [];
+function drawMine() { mineLayer.clearLayers(); myPins().forEach(p => addMarker(p, mineLayer)); }
+drawMine();
+const newId = pre => pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+// ── TABS AND RENDERING ───────────────────────────────────────────────────────
+function setTab(t) {
+  ui.tab = t; ui.card = null; ui.edit = null;
+  $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
+  $('#main').setAttribute('aria-labelledby', 'tab-' + t);
+  syncMarkers(); render(); $('#main').scrollTop = 0;
+  if (t === 'town') { const town = POINTS.filter(p => p.cat === 'town'); map.fitBounds(L.latLngBounds(town.map(p => [p.lat, p.lng])).pad(0.3), { maxZoom: 16 }); }
+  if (t === 'levels') refreshGauge(false);
+}
+$$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+$('#tabs').addEventListener('keydown', e => {
+  const tabs = $$('.tab'), i = tabs.indexOf(document.activeElement); if (i < 0) return;
+  let n = null; if (e.key === 'ArrowRight') n = (i + 1) % tabs.length; if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+  if (n !== null) { e.preventDefault(); tabs[n].focus(); setTab(tabs[n].dataset.tab); }
+});
+function render() {
+  const el = $('#main');
+  if (ui.card) { el.innerHTML = cardHtml(byId(ui.card)); bindCard(); return; }
+  el.innerHTML = ({ river: riverHtml, town: townHtml, trip: tripHtml, levels: levelsHtml, more: moreHtml })[ui.tab]();
+  bindView();
+}
+function rowHtml(p) {
+  const c = p.mine ? '#4f3fb8' : CATS[p.cat].color;
+  const sub = p.mine ? (p.type || 'My pin') + (p.date ? ' · ' + p.date : '') : (p.kind || CATS[p.cat].name) + (p.approx ? ' · approximate location' : '');
+  return `<li><button type="button" class="row" data-open="${p.id}" style="--c:${c}"><span class="ic">${icon(p.mine ? 'mine' : p.cat)}</span>
+    <span class="nm">${esc(p.name)}<small>${esc(sub)}</small></span><span class="meta">${p.diff ? `<span class="badge badge-class${p.diff === 'I' ? 1 : 2}">${p.diff}</span>` : ''}${p.mi !== null && p.mi !== undefined ? `<span class="badge badge-mi">${p.miAbout ? '~' : ''}${p.mi.toFixed(1)}</span>` : ''}</span></button></li>`;
+}
+function matches(p) { const q = ui.query.trim().toLowerCase(); return !q || (p.name + ' ' + p.desc + ' ' + (p.nav || '')).toLowerCase().includes(q); }
+
+function riverHtml() {
+  const chips = Object.entries(CATS).filter(([k]) => k !== 'town').map(([k, c]) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${ui.cats.has(k)}"><span class="dot" style="background:${c.dot}"></span>${c.label}</button>`).join('')
+    + `<button type="button" class="chip" data-cat="town" aria-pressed="${ui.cats.has('town')}"><span class="dot" style="background:${CATS.town.dot}"></span>Town</button>`
+    + ['I', 'II'].map(d => `<button type="button" class="chip" data-diff="${d}" aria-pressed="${ui.diffs.has(d)}" aria-label="Class ${d} rapids">Class ${d}</button>`).join('');
+  const list = POINTS.filter(p => p.cat !== 'town' && visible(p) && matches(p));
+  const secs = SECTIONS.map(s => { const items = list.filter(p => p.mi >= s.range[0] && p.mi < s.range[1]).sort((a, b) => a.mi - b.mi); if (!items.length) return '';
+    return `<div class="section-header"><h3>${s.title}</h3><span class="mi">Mi ${s.range[0]} to ${s.range[1] === 40 ? '19+' : s.range[1]}</span></div><ul class="rows">${items.map(rowHtml).join('')}</ul>`; }).join('');
+  const townHits = ui.query ? POINTS.filter(p => p.cat === 'town' && matches(p)) : [];
+  return `<h2 class="view-title">Section 10 · French Broad River</h2>
+    <p class="note">Hot Springs, NC, past the Paint Rock pictographs at the state line, to Wolf Creek and Del Rio, TN: moving flatwater with Class I and II rapids. River miles are from the Hot Springs put-in; "~" marks miles worked out from the Paddle Trail mile markers.</p>
+    <div class="search-row"><label class="field" for="q">Search places</label><input type="search" id="q" placeholder="Rapid, camp, put-in, town stop" value="${esc(ui.query)}" autocomplete="off"></div>
+    <div class="chips" role="group" aria-label="Show or hide pins and list items">${chips}</div>
+    <div class="btn-row"><button type="button" class="btn quiet" id="show-all">Show all</button><button type="button" class="btn quiet" id="clear-all">Clear all</button></div>
+    ${secs || '<p class="note">Nothing matches. Clear the search or turn some groups back on.</p>'}
+    ${townHits.length ? `<div class="section-header"><h3>Hot Springs Town</h3></div><ul class="rows">${townHits.map(rowHtml).join('')}</ul>` : ''}`;
+}
+function townHtml() {
+  const town = POINTS.filter(p => p.cat === 'town');
+  return `<h2 class="view-title">Hot Springs Town</h2>
+    <p class="note">Food, supplies and camping near the put-in. Hours change by season: each card says when it was last checked. Pins are placed from each street address (US Census geocoder); Hillbilly Market's is approximate.</p>
+    <ul class="rows">${town.map(rowHtml).join('')}</ul>
+    <p class="note" style="margin-top:8px">Source: <a href="https://www.hotspringsnc.org/hot-springs-nc-business-hours/" target="_blank" rel="noopener">Hot Springs Tourism business hours ↗</a>, checked December 2026.</p>`;
+}
+
+
+// ── PLACE CARD ───────────────────────────────────────────────────────────────
+function cardHtml(p) {
+  if (!p) return '<p class="note">That place is no longer in the guide.</p>';
+  if (p.mine) return pinFormHtml(p);
+  const c = CATS[p.cat];
+  const badges = [`<span class="badge badge-town" style="background:#fff;border-color:${c.color};color:#2b2b2b">${esc(p.kind || c.name)}</span>`];
+  if (p.diff) badges.push(`<span class="badge badge-class${p.diff === 'I' ? 1 : 2}">Class ${p.diff}</span>`);
+  if (p.mi !== null && p.mi !== undefined) badges.push(`<span class="badge badge-mi">River ${esc(miText(p))}</span>`, `<span class="badge badge-mi">Paddle Trail mi ~${(p.mi + FBPT_OFFSET).toFixed(1)}</span>`);
+  if (p.approx) badges.push('<span class="badge badge-approx">Approximate location</span>');
+  const isAccess = p.cat === 'put-out';
+  return `<div class="card"><button type="button" class="back" id="back">← Back to ${ui.tab === 'town' ? 'Town' : ui.tab === 'trip' ? 'Trip' : 'the list'}</button>
+    <h2 id="card-title" tabindex="-1">${esc(p.name)}</h2><div class="badges">${badges.join('')}</div>
+    <div id="photo-slot"></div>
+    <p class="desc">${esc(p.desc)}</p>
+    ${p.nav ? `<div class="card-nav"><div class="nav-label">${p.cat === 'town' ? 'Details' : 'Navigation'}</div>${esc(p.nav)}</div>` : ''}
+    ${p.facts ? `<div class="card-nav" style="border-left-color:#7d9e69"><div class="nav-label">Access (Paddle Trail map)</div>${esc(p.facts)}</div>` : ''}
+    <p class="note" style="margin-top:8px">${p.approx ? 'This pin is placed by eye; it is not in the owner\'s paddler map or the Paddle Trail map. ' : p.src ? 'Location: ' + esc(p.src) + '. ' : ''}${p.checked ? `<span class="checked">Last checked: ${esc(p.checked)}</span>` : ''}</p>
+    ${p.url ? `<p style="margin-top:6px"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.urlLabel || 'Website')} ↗</a></p>` : ''}
+    <div class="btn-row">
+      <button type="button" class="btn" id="card-map">Show on map</button>
+      <a class="btn quiet" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener">Directions ↗</a>
+      ${isAccess ? `<button type="button" class="btn quiet" data-set="put" data-id="${p.id}">Use as put-in</button><button type="button" class="btn quiet" data-set="take" data-id="${p.id}">Use as take-out</button>` : ''}
+    </div></div>`;
+}
+function bindCard() {
+  const p = byId(ui.card); const back = $('#back');
+  if (back) back.addEventListener('click', () => { const id = ui.card; ui.card = null; render(); const r = document.querySelector(`[data-open="${id}"]`); if (r) r.focus(); });
+  const sm = $('#card-map'); if (sm) sm.addEventListener('click', () => { map.setView([p.lat, p.lng], 16, { animate: !reduceMotion() }); sheetSize('small'); });
+  $$('[data-set]').forEach(b => b.addEventListener('click', () => { const t = tripGet(); t[b.dataset.set] = b.dataset.id; tripSet(t); toast(`${b.dataset.set === 'put' ? 'Put-in' : 'Take-out'}: ${byId(b.dataset.id).name}`); setTab('trip'); }));
+  if (p && p.mine) bindPinForm(p);
+  if (p && p.wiki) loadPhoto(p.wiki);
+  const h = $('#card-title'); if (h) h.focus({ preventScroll: true });
+}
+function openCard(id, fromMap) {
+  const p = byId(id); if (!p) return;
+  if (p.cat === 'town' && ui.tab !== 'town') { ui.tab = 'town'; $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === 'town' ? 'true' : 'false')); syncMarkers(); }
+  if (p.mine && ui.tab !== 'more') { ui.tab = 'more'; $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === 'more' ? 'true' : 'false')); }
+  if (!p.mine && p.cat !== 'town' && (ui.tab === 'more' || ui.tab === 'levels' || ui.tab === 'town')) { ui.tab = 'river'; $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === 'river' ? 'true' : 'false')); syncMarkers(); }
+  ui.card = id; render(); $('#main').scrollTop = 0;
+  if (fromMap) { if ($('#panel').dataset.size === 'small') sheetSize('mid'); }
+  else map.panTo([p.lat, p.lng], { animate: !reduceMotion() });
+}
+
+// ── PHOTOS: freely licensed lead images from Wikipedia, cached 30 days ────────
+const PHOTO_KEY = 'fb.photo.v1';
+async function loadPhoto(title) {
+  const slot = $('#photo-slot'); if (!slot) return;
+  const cache = store(PHOTO_KEY) || {}; let ph = cache[title];
+  if (!ph || Date.now() - ph.t > (ph.none ? 864e5 : 30 * 864e5)) {
+    try {
+      const api = 'https://en.wikipedia.org/w/api.php?origin=*&format=json&formatversion=2&redirects=1';
+      const a = await (await fetch(api + '&action=query&prop=pageimages&piprop=thumbnail|name&pithumbsize=800&titles=' + encodeURIComponent(title))).json();
+      const pg = a.query && a.query.pages && a.query.pages[0];
+      if (!pg || !pg.pageimage || !pg.thumbnail) ph = { none: true, t: Date.now() };
+      else {
+        const b = await (await fetch(api + '&action=query&prop=imageinfo&iiprop=extmetadata|url&titles=' + encodeURIComponent('File:' + pg.pageimage))).json();
+        const ii = b.query.pages[0].imageinfo[0], md = ii.extmetadata || {};
+        const lic = (md.LicenseShortName || {}).value || '';
+        const artist = ((md.Artist || {}).value || '').replace(/<[^>]+>/g, '').trim();
+        ph = /^(cc|public domain|pd)/i.test(lic) ? { src: pg.thumbnail.source, page: ii.descriptionurl, lic, artist, t: Date.now() } : { none: true, t: Date.now() };
+      }
+      cache[title] = ph; store(PHOTO_KEY, cache);
+    } catch (e) { return; } // network errors are never cached
+  }
+  if (ph && ph.src && $('#photo-slot')) $('#photo-slot').innerHTML = `<figure class="photo"><img src="${esc(ph.src)}" alt="${esc(title.replace(/_/g, ' '))}, from Wikipedia" loading="lazy" onerror="this.closest('figure').remove()">
+    <figcaption>${esc(title.replace(/_/g, ' '))}. Photo: ${esc(ph.artist || 'Wikimedia Commons')}, <a href="${esc(ph.page)}" target="_blank" rel="noopener">${esc(ph.lic)} ↗</a></figcaption></figure>`;
+}
+
+// ── TRIP PLANNER, SHUTTLE AND WHERE AM I ─────────────────────────────────────
+const ACCESS = () => POINTS.filter(p => p.cat === 'put-out').sort((a, b) => a.mi - b.mi);
+function tripGet() { return Object.assign({ put: 'p01', take: 'p16' }, store(TRIP_KEY) || {}); }
+function tripSet(t) { store(TRIP_KEY, t); }
+function tripInfo() {
+  const t = tripGet(); let a = byId(t.put), b = byId(t.take); if (!a || !b) return null;
+  if (a.mi > b.mi) [a, b] = [b, a];
+  const dist = b.mi - a.mi;
+  const along = POINTS.filter(p => p.cat !== 'town' && p.cat !== 'put-out' && p.mi > a.mi - 0.001 && p.mi <= b.mi + 0.001).sort((x, y) => x.mi - y.mi);
+  return { a, b, dist, along, about: a.miAbout || b.miAbout };
+}
+function tripHtml() {
+  const t = tripGet(), ti = tripInfo();
+  const opt = sel => ACCESS().map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${esc(p.name)} (${p.miAbout ? '~' : ''}mi ${p.mi.toFixed(1)})</option>`).join('');
+  const hours = ti ? ti.dist / PACE_MPH : 0;
+  const rapids = ti ? ti.along.filter(p => p.cat === 'rapid') : [];
+  const shuttle = ti ? `https://www.google.com/maps/dir/?api=1&origin=${ti.a.lat},${ti.a.lng}&destination=${ti.b.lat},${ti.b.lng}&travelmode=driving` : '#';
+  return `<h2 class="view-title">Plan a float</h2>
+    <label class="field" for="put">Put-in</label><select id="put">${opt(t.put)}</select>
+    <label class="field" for="take">Take-out</label><select id="take">${opt(t.take)}</select>
+    ${ti ? `<div class="box trip-sum"><b>${ti.about ? 'about ' : ''}${ti.dist.toFixed(1)} mi</b> of river, <b>${rapids.length}</b> rapid${rapids.length === 1 ? '' : 's'}.<br>
+      About <b>${hm(hours)}</b> of paddling at ${PACE_MPH} mph, not counting stops. Current changes this: check the level first.</div>
+      <div class="btn-row"><a class="btn" href="${shuttle}" target="_blank" rel="noopener">Shuttle directions ↗</a><button type="button" class="btn quiet" id="trip-map">Show on map</button><button type="button" class="btn quiet" id="trip-log">Log this trip</button></div>
+      <h3 class="sub">On the way, in order</h3>
+      <ul class="rows">${ti.along.length ? ti.along.map(rowHtml).join('') : '<li class="note">No rapids, camps or sights between these two.</li>'}</ul>` : ''}
+    <h3 class="sub">Where am I?</h3>
+    <div class="where" id="where">${whereHtml()}</div>
+    <div class="btn-row"><button type="button" class="btn" id="gps-toggle">${gps.watch !== null ? 'Stop following my location' : 'Find me on the river'}</button></div>
+    <p class="note">Your river mile comes from the Paddle Trail mile markers, so distances are about. Your location stays on this device.</p>`;
+}
+
+const gps = { watch: null, last: null };
+function whereHtml() {
+  if (!gps.last) return gps.watch !== null ? 'Looking for your location…' : 'Turn on location to see your river mile, the next rapid and the miles to your take-out.';
+  const ll = [gps.last.lat, gps.last.lng], r = riverMileAt(ll), ti = tripInfo();
+  if (r.off > 0.5) { const near = POINTS.filter(p => p.cat !== 'town').map(p => ({ p, d: miles(ll, [p.lat, p.lng]) })).sort((a, b) => a.d - b.d)[0];
+    return `You are about ${r.off.toFixed(1)} mi from the river. Nearest guide place: <b>${esc(near.p.name)}</b>, ${near.d.toFixed(1)} mi away.`; }
+  const mi = Math.max(0, r.mi);
+  const next = POINTS.filter(p => p.cat === 'rapid' && p.mi > mi + 0.02).sort((a, b) => a.mi - b.mi)[0];
+  const take = ti ? ti.b : null;
+  return `River mile <b>about ${mi.toFixed(1)}</b> (Paddle Trail mile about ${(mi + FBPT_OFFSET).toFixed(1)}).<br>
+    ${next ? `Next rapid: <b>${esc(next.name)}</b> (Class ${next.diff}), about ${(next.mi - mi).toFixed(1)} mi ahead.` : 'No more rapids in this guide below you.'}<br>
+    ${take && take.mi > mi ? `To ${esc(take.name)}: about ${(take.mi - mi).toFixed(1)} mi, ${hm((take.mi - mi) / PACE_MPH)} at ${PACE_MPH} mph.` : ''}
+    <span class="checked">GPS accuracy about ${Math.round(gps.last.acc * 3.28084)} ft.</span>`;
+}
+let gpsMarker = null;
+function gpsToggle() {
+  if (gps.watch !== null) { navigator.geolocation.clearWatch(gps.watch); gps.watch = null; $('#gps-btn').setAttribute('aria-pressed', 'false'); if (ui.tab === 'trip') render(); return; }
+  if (!('geolocation' in navigator)) { toast('This browser cannot share your location.'); return; }
+  $('#gps-btn').setAttribute('aria-pressed', 'true');
+  gps.watch = navigator.geolocation.watchPosition(pos => {
+    const first = !gps.last; gps.last = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy };
+    if (!gpsMarker) gpsMarker = L.marker([gps.last.lat, gps.last.lng], { icon: L.divIcon({ html: '<div class="gps-dot"></div>', className: '', iconSize: [18, 18], iconAnchor: [9, 9] }), keyboard: false, title: 'You are here' }).addTo(map);
+    else gpsMarker.setLatLng([gps.last.lat, gps.last.lng]);
+    if (first) map.setView([gps.last.lat, gps.last.lng], Math.max(map.getZoom(), 14));
+    const w = $('#where'); if (w) w.innerHTML = whereHtml();
+  }, err => { toast(err.code === 1 ? 'Location is turned off for this site. Allow it in your browser settings.' : 'Could not find your location. Try again in the open.'); gpsToggle(); },
+  { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
+  if (ui.tab === 'trip') render();
+}
+$('#gps-btn').addEventListener('click', () => { if (ui.tab !== 'trip') setTab('trip'); gpsToggle(); });
+
+// ── LIVE RIVER LEVEL (USGS 03454500) ─────────────────────────────────────────
+// The USGS Water Data API first; the older WaterServices API (retiring February 22, 2027) if that fails.
+// Readings are kept for 20 minutes so the guide stays within the free, keyless request limits.
+const GAUGE_KEY = 'fb.gauge.v1';
+let gauge = store(GAUGE_KEY);
+async function fetchGaugeNew() {
+  const base = 'https://api.waterdata.usgs.gov/ogcapi/v1/collections/';
+  const q = `f=json&monitoring_location_id=USGS-${GAUGE.site}`;
+  const [flow, latest] = await Promise.all([
+    fetch(`${base}continuous/items?${q}&parameter_code=00060&time=P7D&limit=3000`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch(`${base}latest-continuous/items?${q}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  ]);
+  const series = (flow.features || []).map(f => [Date.parse(f.properties.time), parseFloat(f.properties.value)]).filter(v => isFinite(v[0]) && isFinite(v[1])).sort((a, b) => a[0] - b[0]);
+  const ft = (latest.features || []).find(f => f.properties.parameter_code === '00065');
+  if (!series.length) throw new Error('no data');
+  return { series, ft: ft ? parseFloat(ft.properties.value) : null, ftTime: ft ? Date.parse(ft.properties.time) : null, src: 'USGS Water Data API' };
+}
+async function fetchGaugeOld() {
+  const j = await fetch(`https://waterservices.usgs.gov/nwis/iv/?format=json&sites=${GAUGE.site}&parameterCd=00060,00065&period=P7D&siteStatus=all`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const ts = j.value.timeSeries; const get = code => ts.find(t => t.variable.variableCode[0].value === code);
+  const f = get('00060'), h = get('00065');
+  const series = f.values[0].value.map(v => [Date.parse(v.dateTime), parseFloat(v.value)]).filter(v => isFinite(v[1]) && v[1] >= 0);
+  const hl = h ? h.values[0].value.slice(-1)[0] : null;
+  if (!series.length) throw new Error('no data');
+  return { series, ft: hl ? parseFloat(hl.value) : null, ftTime: hl ? Date.parse(hl.dateTime) : null, src: 'USGS WaterServices' };
+}
+async function refreshGauge(force) {
+  if (gauge && !force && Date.now() - gauge.fetched < 20 * 60e3) { paintGauge(); return; }
+  try { gauge = await fetchGaugeNew(); }
+  catch (e) { try { gauge = await fetchGaugeOld(); } catch (e2) { paintGauge(true); return; } }
+  // keep a thinned copy: one reading per 30 minutes is plenty for the chart
+  let lastT = 0; gauge.series = gauge.series.filter(v => { if (v[0] - lastT >= 29 * 60e3) { lastT = v[0]; return true; } return false; }).concat([gauge.series[gauge.series.length - 1]]).filter((v, i, a) => i === 0 || v[0] !== a[i - 1][0]);
+  gauge.fetched = Date.now(); store(GAUGE_KEY, gauge); paintGauge();
+}
+function gaugeNow() {
+  if (!gauge || !gauge.series || !gauge.series.length) return null;
+  const last = gauge.series[gauge.series.length - 1], cfs = last[1];
+  const prev = gauge.series.filter(v => v[0] <= last[0] - 3 * 3600e3).slice(-1)[0];
+  const trend = prev ? (cfs > prev[1] * 1.05 ? 'rising' : cfs < prev[1] * 0.95 ? 'falling' : 'steady') : '';
+  let b = band(cfs), label = b.label, color = b.color;
+  if (gauge.ft !== null && gauge.ft >= FLOOD.flood) { label = 'Flood stage'; color = '#6a0000'; }
+  else if (gauge.ft !== null && gauge.ft >= FLOOD.action) { label = 'Near flood'; color = '#8a2a10'; }
+  return { cfs, time: last[0], ft: gauge.ft, trend, label, color, band: b };
+}
+function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; }
+function paintGauge(failed) {
+  const n = gaugeNow(), pill = $('#live-pill');
+  if (n) { pill.querySelector('.dot').style.background = n.color; pill.querySelector('.txt').textContent = `${fmt(n.cfs)} cfs · ${n.label}`;
+    pill.setAttribute('aria-label', `River level ${fmt(n.cfs)} cfs, ${n.label}, ${ago(n.time)}. Open the Levels tab`); }
+  else { pill.querySelector('.txt').textContent = failed ? 'Level: offline' : 'Level…'; pill.setAttribute('aria-label', 'River level not available. Open the Levels tab'); }
+  if (ui.tab === 'levels' && !ui.card) { const box = $('#live-box'); if (box) box.outerHTML = liveHtml(failed); drawChart(); }
+}
+$('#live-pill').addEventListener('click', () => setTab('levels'));
+function liveHtml(failed) {
+  const n = gaugeNow();
+  if (!n) return `<div class="live" id="live-box"><div class="lab">Live reading</div><div class="sm">${failed ? 'Could not reach USGS just now. ' : 'Loading… '}Open the <a style="color:white" href="https://waterdata.usgs.gov/monitoring-location/USGS-03454500/" target="_blank" rel="noopener">USGS gauge page ↗</a>.</div></div>`;
+  const old = Date.now() - n.time > 3 * 3600e3;
+  return `<div class="live" id="live-box" style="background:${n.color}"><div class="lab">${esc(n.label)}${n.trend ? ' · ' + n.trend : ''}</div>
+    <div class="big">${fmt(n.cfs)} cfs${n.ft !== null ? ` · ${n.ft.toFixed(2)} ft` : ''}</div>
+    <div class="sm">Hot Springs gauge, ${ago(n.time)}${old ? ' (not the latest: you may be offline)' : ''}. ${esc(gauge.src)}.</div></div>`;
+}
+function drawChart() {
+  const wrap = $('#chart'); if (!wrap) return;
+  if (!gauge || !gauge.series || gauge.series.length < 2) { wrap.innerHTML = ''; return; }
+  const s = gauge.series, W = 370, H = 200, l = 44, r = 6, t = 8, b = 24;
+  const x0 = s[0][0], x1 = s[s.length - 1][0];
+  const ymax = Math.max(1500, ...s.map(v => v[1])) * 1.1, yminRaw = Math.min(...s.map(v => v[1]));
+  const ymin = Math.max(0, Math.min(yminRaw * 0.85, 600));
+  const X = v => l + (v - x0) / (x1 - x0 || 1) * (W - l - r), Y = v => t + (1 - (v - ymin) / (ymax - ymin)) * (H - t - b);
+  let lo = ymin, bandsSvg = '';
+  BANDS.forEach(bd => { const hi = Math.min(bd.max, ymax); if (hi > lo) bandsSvg += `<rect x="${l}" y="${Y(hi)}" width="${W - l - r}" height="${Y(lo) - Y(hi)}" fill="${bd.color}" opacity="0.13"/>${hi - lo > (ymax - ymin) * 0.08 ? `<text x="${W - r - 4}" y="${Y(hi) + 13}" text-anchor="end" font-size="11" fill="currentColor" opacity="0.75">${bd.label}</text>` : ''}`; lo = Math.max(lo, bd.max); });
+  const ticks = []; const step = ymax > 6000 ? 2000 : ymax > 3000 ? 1000 : 500; for (let v = Math.ceil(ymin / step) * step; v < ymax; v += step) ticks.push(v);
+  const days = []; const d0 = new Date(x0); d0.setHours(0, 0, 0, 0); for (let d = d0.getTime() + 864e5; d < x1; d += 864e5) days.push(d);
+  const path = s.map((v, i) => (i ? 'L' : 'M') + X(v[0]).toFixed(1) + ' ' + Y(v[1]).toFixed(1)).join('');
+  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Flow at the Hot Springs gauge over the last 7 days, from ${fmt(s[0][1])} to ${fmt(s[s.length - 1][1])} cfs" style="color:var(--text)">
+    ${bandsSvg}
+    ${ticks.map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--chart-grid)" stroke-width="1"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="currentColor">${fmt(v)}</text>`).join('')}
+    ${days.map(d => `<text x="${X(d)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="currentColor">${new Date(d).toLocaleDateString('en-US', { weekday: 'short' })}</text>`).join('')}
+    <path d="${path}" fill="none" stroke="var(--chart-line)" stroke-width="2" stroke-linejoin="round"/>
+    <line id="ch-x" x1="0" x2="0" y1="${t}" y2="${H - b}" stroke="currentColor" stroke-width="1" opacity="0" />
+    <circle id="ch-dot" r="4" fill="var(--chart-line)" stroke="var(--card-bg)" stroke-width="2" opacity="0"/>
+    <rect x="${l}" y="${t}" width="${W - l - r}" height="${H - t - b}" fill="transparent" id="ch-hit"/></svg><div class="chart-tip" hidden></div>`;
+  const svg = wrap.querySelector('svg'), tip = wrap.querySelector('.chart-tip');
+  const move = e => { const rc = svg.getBoundingClientRect(); const px = (e.clientX - rc.left) / rc.width * W; const tt = x0 + (px - l) / (W - l - r) * (x1 - x0);
+    let best = s[0]; s.forEach(v => { if (Math.abs(v[0] - tt) < Math.abs(best[0] - tt)) best = v; });
+    const cx = X(best[0]), cy = Y(best[1]); svg.querySelector('#ch-x').setAttribute('x1', cx); svg.querySelector('#ch-x').setAttribute('x2', cx); svg.querySelector('#ch-x').setAttribute('opacity', 0.35);
+    const dot = svg.querySelector('#ch-dot'); dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('opacity', 1);
+    tip.hidden = false; tip.style.left = (cx / W * rc.width) + 'px'; tip.style.top = (cy / H * rc.height) + 'px';
+    tip.textContent = `${new Date(best[0]).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}: ${fmt(best[1])} cfs`; };
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move);
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; svg.querySelector('#ch-dot').setAttribute('opacity', 0); svg.querySelector('#ch-x').setAttribute('opacity', 0); });
+}
+function levelsHtml() {
+  const n = gaugeNow();
+  const table = gauge && gauge.series ? gauge.series.filter((v, i, a) => i === a.length - 1 || new Date(v[0]).getHours() % 6 === 0 && new Date(v[0]).getMinutes() < 30).slice(-28).reverse() : [];
+  return `<h2 class="view-title">River level</h2>${liveHtml()}
+    <h3 class="sub">Flow at Hot Springs, last 7 days (cfs)</h3>
+    <div class="chart-wrap" id="chart"></div>
+    ${table.length ? `<details><summary class="note">Show the readings as a table</summary><table class="data"><thead><tr><th>Time</th><th>Flow (cfs)</th></tr></thead><tbody>${table.map(v => `<tr><td>${new Date(v[0]).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</td><td>${fmt(v[1])}</td></tr>`).join('')}</tbody></table></details>` : ''}
+    <div class="btn-row"><button type="button" class="btn quiet" id="gauge-refresh">Refresh</button><a class="btn quiet" href="https://waterdata.usgs.gov/monitoring-location/USGS-03454500/" target="_blank" rel="noopener">USGS gauge page ↗</a></div>
+    <h3 class="sub">What the flow means on Section 10</h3>
+    <p class="note">A planning guide drawn from paddlers' trips and trip reports, not an official range: American Whitewater lists no recommended range for this reach, and the gauge heights are approximate. <span class="checked">Last checked: December 2026.</span></p>
+    ${BANDS.map(b => `<div class="gauge-row"><span class="gauge-cfs">${b.range}</span><span class="gauge-bar" style="background:${b.color}">${b.label.toUpperCase()}${n && n.band === b ? ' ← NOW' : ''}</span><span class="gauge-desc">${b.desc}</span></div>`).join('')}
+    <h3 class="sub">Flood categories (National Weather Service)</h3>
+    <div class="gauge-row"><span class="gauge-cfs">7.5 ft</span><span class="gauge-bar" style="background:#8a2a10">ACTION STAGE</span><span class="gauge-desc">The Weather Service starts watching for flooding. Stay off the river.</span></div>
+    <div class="gauge-row"><span class="gauge-cfs">9.5 ft</span><span class="gauge-bar" style="background:#6a0000">FLOOD STAGE</span><span class="gauge-desc">Official flood stage. Moderate flooding at 16 ft, major flooding at 21 ft.</span></div>
+    <p class="note">From <a href="https://water.noaa.gov/gauges/hspn7" target="_blank" rel="noopener">National Weather Service gauge HSPN7 ↗</a>. Your skill and boat change what is safe. Check the upstream weather before you launch.</p>`;
+}
+
+// ── MORE: my pins, river log, backup, offline, theme, help, sources, family ──
+function pinFormHtml(p) {
+  const types = ['Camp', 'Hazard', 'Fishing', 'Photo spot', 'Other'];
+  return `<div class="card"><button type="button" class="back" id="back">← Back to More</button>
+    <h2 id="card-title" tabindex="-1">${p.id ? 'Edit my pin' : 'New pin'}</h2>
+    <p class="note">At ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}${p.mi !== null && p.mi !== undefined ? ` · river mile about ${p.mi.toFixed(1)}` : ''}.</p>
+    <label class="field" for="pin-name">Name</label><input type="text" id="pin-name" value="${esc(p.name || '')}" maxlength="80">
+    <label class="field" for="pin-type">Type</label><select id="pin-type">${types.map(t => `<option${t === p.type ? ' selected' : ''}>${t}</option>`).join('')}</select>
+    <label class="field" for="pin-note">Note</label><textarea id="pin-note" maxlength="1000">${esc(p.note || '')}</textarea>
+    <div class="btn-row"><button type="button" class="btn" id="pin-save">Save pin</button>${p.id ? '<button type="button" class="btn danger" id="pin-del">Delete</button>' : ''}<button type="button" class="btn quiet" id="card-map">Show on map</button></div></div>`;
+}
+function bindPinForm(p) {
+  $('#pin-save').addEventListener('click', () => {
+    const list = store(PINS_KEY) || []; const rec = { id: p.id || newId('pin-'), name: $('#pin-name').value.trim() || 'My pin', type: $('#pin-type').value, note: $('#pin-note').value.trim(), lat: p.lat, lng: p.lng, mi: p.mi, date: p.date || new Date().toISOString().slice(0, 10) };
+    const i = list.findIndex(x => x.id === rec.id); if (i >= 0) list[i] = rec; else list.push(rec);
+    if (!store(PINS_KEY, list)) { toast('Could not save: this browser\'s storage is full or blocked.'); return; }
+    ui.edit = null; ui.card = null; drawMine(); render(); toast('Pin saved');
+  });
+  const del = $('#pin-del'); if (del) del.addEventListener('click', () => { if (!confirm('Delete this pin?')) return; store(PINS_KEY, (store(PINS_KEY) || []).filter(x => x.id !== p.id)); ui.card = null; drawMine(); render(); toast('Pin deleted'); });
+}
+function startPin() {
+  const ll = gps.last ? [gps.last.lat, gps.last.lng] : [map.getCenter().lat, map.getCenter().lng];
+  const r = riverMileAt(ll); const draft = { mine: true, cat: 'mine', name: '', lat: +ll[0].toFixed(6), lng: +ll[1].toFixed(6), mi: r.off < 0.5 ? +Math.max(0, r.mi).toFixed(2) : null };
+  ui.tab = 'more'; $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === 'more' ? 'true' : 'false'));
+  ui.card = '__draft'; $('#main').innerHTML = pinFormHtml(draft); bindPinForm(draft);
+  $('#back').addEventListener('click', () => { ui.card = null; render(); });
+  if ($('#panel').dataset.size === 'small') sheetSize('mid');
+  toast(gps.last ? 'New pin at your location' : 'New pin at the center of the map');
+  $('#pin-name').focus();
+}
+$('#addpin-btn').addEventListener('click', startPin);
+
+function logFormHtml(e) {
+  const n = gaugeNow(), today = new Date().toISOString().slice(0, 10), t = tripGet();
+  e = e || { date: today, put: t.put, take: t.take, cfs: n && Date.now() - n.time < 6 * 3600e3 ? Math.round(n.cfs) : '', ft: n && n.ft !== null ? n.ft : '', stars: 4, note: '' };
+  const opt = sel => ACCESS().map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+  return `<div class="box" id="log-form"><h3 class="sub" style="margin-top:0">${e.id ? 'Edit trip' : 'Log a trip'}</h3>
+    <label class="field" for="lg-date">Date</label><input type="date" id="lg-date" value="${esc(e.date)}">
+    <label class="field" for="lg-put">Put-in</label><select id="lg-put">${opt(e.put)}</select>
+    <label class="field" for="lg-take">Take-out</label><select id="lg-take">${opt(e.take)}</select>
+    <label class="field" for="lg-cfs">Flow (cfs)</label><input type="number" id="lg-cfs" min="0" step="10" value="${esc(e.cfs)}">
+    <label class="field" for="lg-ft">Gauge height (ft)</label><input type="number" id="lg-ft" min="0" step="0.01" value="${esc(e.ft)}">
+    <label class="field" for="lg-stars">Rating</label><select id="lg-stars">${[5, 4, 3, 2, 1].map(s => `<option value="${s}"${+e.stars === s ? ' selected' : ''}>${'★'.repeat(s)}${'☆'.repeat(5 - s)} (${s} of 5)</option>`).join('')}</select>
+    <label class="field" for="lg-note">Notes</label><textarea id="lg-note" maxlength="2000">${esc(e.note)}</textarea>
+    <div class="btn-row"><button type="button" class="btn" id="lg-save" data-id="${esc(e.id || '')}">Save trip</button><button type="button" class="btn quiet" id="lg-cancel">Cancel</button>${e.id ? `<button type="button" class="btn danger" id="lg-del" data-id="${esc(e.id)}">Delete</button>` : ''}</div></div>`;
+}
+function moreHtml() {
+  const pins = myPins(), log = myLog().sort((a, b) => b.date.localeCompare(a.date));
+  return `<h2 class="view-title">More</h2>
+    <h3 class="sub" id="my-pins">My pins</h3>
+    <p class="note">Your own spots (a camp, a strainer, a fishing hole). Use ＋ on the map to add one at your location or the center of the map. They stay on this device.</p>
+    <ul class="rows">${pins.length ? pins.map(rowHtml).join('') : '<li class="note">No pins yet.</li>'}</ul>
+    <h3 class="sub" id="river-log">River log</h3>
+    ${ui.edit !== null ? logFormHtml(ui.edit === 'new' ? null : log.find(x => x.id === ui.edit)) : '<div class="btn-row"><button type="button" class="btn" id="log-new">Log a trip</button></div>'}
+    <ul class="rows">${log.map(e => `<li><button type="button" class="row" data-log="${esc(e.id)}" style="--c:#2d6a8f"><span class="nm">${esc(e.date)} · ${esc((byId(e.put) || {}).name || '?')} to ${esc((byId(e.take) || {}).name || '?')}<small>${e.cfs ? fmt(e.cfs) + ' cfs · ' : ''}${'★'.repeat(+e.stars || 0)}${e.note ? ' · ' + esc(e.note) : ''}</small></span></button></li>`).join('') || '<li class="note">No trips logged yet.</li>'}</ul>
+    <h3 class="sub">Back up and restore</h3>
+    <p class="note">Download your pins and river log as a file, or load a backup. Loading adds anything new and never replaces what is already here.</p>
+    <div class="btn-row"><button type="button" class="btn quiet" id="backup">Download backup</button><button type="button" class="btn quiet" id="restore">Load a backup</button></div>
+    <h3 class="sub">Use this guide offline</h3><div class="box" id="offline-area"></div>
+    <h3 class="sub">Theme</h3><div class="btn-row"><button type="button" class="btn quiet" id="theme-row">Theme: ${THEME_NAMES[themePref()]}</button></div>
+    <h3 class="sub" id="help" tabindex="-1">Help</h3>
+    <div class="box"><ul>
+      <li><b>Map and lists:</b> every pin is in the River or Town tab, in river order from Hot Springs. Tap a pin or a row for its card. Use the layers button (top right of the map) for satellite or topo, the Paddle Trail mile markers and your pins.</li>
+      <li><b>On phones,</b> the guide sits in a panel under the map: tap the bar at its top to make it small, half or full height.</li>
+      <li><b>Trip:</b> pick a put-in and take-out for the distance, the rapids in order, a float time at ${PACE_MPH} mph, and shuttle directions. ◎ on the map shows your river mile, the next rapid and the miles to your take-out.</li>
+      <li><b>Levels:</b> the live Hot Springs reading, colored by what it means on Section 10, with the last 7 days.</li>
+      <li><b>Offline:</b> open the guide once with signal, then save the river maps below. Cards, the level guide, your pins and log all work without signal; the live level shows the last reading.</li>
+      <li><b>River miles</b> are from the Hot Springs put-in. "About" or "~" means the mile was worked out from the Paddle Trail mile markers. "Approximate location" means the pin was placed by eye.</li>
+      <li><b>Safety:</b> wear a life jacket, check the gauge and upstream weather, and scout anything you are unsure of. Rapids and camps change after floods.</li>
+    </ul></div>
+    <h3 class="sub">Sources</h3>
+    <div class="box"><ul>
+      <li>River level: <a href="https://waterdata.usgs.gov/monitoring-location/USGS-03454500/" target="_blank" rel="noopener">USGS gauge 03454500 ↗</a>; flood categories: <a href="https://water.noaa.gov/gauges/hspn7" target="_blank" rel="noopener">National Weather Service HSPN7 ↗</a>.</li>
+      <li>Reach details: <a href="https://www.americanwhitewater.org/content/River/view/river-detail/1750/main" target="_blank" rel="noopener">American Whitewater, Hot Springs to Highway 107 at Del Rio ↗</a>.</li>
+      <li>Mile markers, access facts, campsites and the bridge project: the French Broad Paddle Trail map (MountainTrue). Rapid and put-in locations: the owner's paddler map.</li>
+      <li>Paint Rock: <a href="https://dncr.nc.gov/blog/2024/01/22/paint-rock-p-27" target="_blank" rel="noopener">NC historical marker P-27 ↗</a>, <a href="https://visitmadisoncounty.com/?p=7391" target="_blank" rel="noopener">Madison County tourism ↗</a> and the <a href="https://fs.usda.gov/r08/northcarolina/alerts/paint-rock-closure" target="_blank" rel="noopener">Forest Service closure notice ↗</a>.</li>
+      <li>Hot Springs businesses and recovery news: <a href="https://www.hotspringsnc.org/hot-springs-nc-business-hours/" target="_blank" rel="noopener">Hot Springs Tourism ↗</a> and <a href="https://www.hotspringsnc.org/updates-during-flood-recovery/" target="_blank" rel="noopener">flood recovery updates ↗</a>.</li>
+      <li>Maps: <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap ↗</a>, Esri World Imagery, with map data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors ↗</a>. Photos: Wikipedia and Wikimedia Commons, credited on each card.</li>
+    </ul><p class="checked">Last checked: December 2026</p></div>
+    <h3 class="sub">More from beneathtrees.org</h3>
+    <nav class="box family" aria-label="More guides from beneathtrees.org"><ul>
+      ${FAMILY.map(f => `<li><a href="${f.url}" target="_blank" rel="noopener" title="${esc(f.note)}">${esc(f.name)} &#8599;</a><small>${esc(f.note)}</small></li>`).join('')}
+      <li><a class="family-home" href="https://beneathtrees.org/" target="_blank" rel="noopener">All guides at beneathtrees.org &#8599;</a></li></ul></nav>
+    <p class="app-foot">French Broad River: Section 10 Paddling Guide · Version ${APP_VERSION} · <a href="https://beneathtrees.org/" target="_blank" rel="noopener">beneathtrees.org ↗</a></p>`;
+}
+function backup() {
+  const data = { app: 'French Broad Section 10', appVersion: APP_VERSION, exported: new Date().toISOString(), pins: store(PINS_KEY) || [], log: myLog() };
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+  a.download = `french-broad-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('#restore-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (!d || (!Array.isArray(d.pins) && !Array.isArray(d.log))) throw new Error('not a backup');
+    const merge = (key, list) => { const cur = store(key) || []; const ids = new Set(cur.map(x => x.id)); const add = (list || []).filter(x => x && x.id && !ids.has(x.id)); store(key, cur.concat(add)); return add.length; };
+    const np = merge(PINS_KEY, d.pins), nl = merge(LOG_KEY, d.log); drawMine(); render();
+    toast(`Added ${np} pin${np === 1 ? '' : 's'} and ${nl} trip${nl === 1 ? '' : 's'}`);
+  } catch (err) { toast('That file is not a French Broad backup.'); }
+});
+
+// ── BINDINGS FOR EACH VIEW ───────────────────────────────────────────────────
+function bindView() {
+  $$('[data-open]').forEach(b => b.addEventListener('click', () => openCard(b.dataset.open)));
+  const q = $('#q'); if (q) q.addEventListener('input', () => { ui.query = q.value; const pos = q.selectionStart; render(); const nq = $('#q'); nq.focus(); nq.setSelectionRange(pos, pos); });
+  $$('.chip[data-cat]').forEach(c => c.addEventListener('click', () => { const k = c.dataset.cat; ui.cats.has(k) ? ui.cats.delete(k) : ui.cats.add(k); syncMarkers(); render(); $(`.chip[data-cat="${k}"]`).focus(); }));
+  $$('.chip[data-diff]').forEach(c => c.addEventListener('click', () => { const k = c.dataset.diff; ui.diffs.has(k) ? ui.diffs.delete(k) : ui.diffs.add(k); syncMarkers(); render(); $(`.chip[data-diff="${k}"]`).focus(); }));
+  const sa = $('#show-all'); if (sa) sa.addEventListener('click', () => { ui.cats = new Set(Object.keys(CATS)); ui.diffs = new Set(['I', 'II']); syncMarkers(); render(); });
+  const ca = $('#clear-all'); if (ca) ca.addEventListener('click', () => { ui.cats = new Set(); ui.diffs = new Set(); syncMarkers(); render(); });
+  ['put', 'take'].forEach(k => { const s = $('#' + k); if (s) s.addEventListener('change', () => { const t = tripGet(); t[k] = s.value; tripSet(t); render(); $('#' + k).focus(); }); });
+  const tm = $('#trip-map'); if (tm) tm.addEventListener('click', () => { const ti = tripInfo(); map.fitBounds(L.latLngBounds([[ti.a.lat, ti.a.lng], [ti.b.lat, ti.b.lng], ...ti.along.map(p => [p.lat, p.lng])]).pad(0.15)); sheetSize('small'); });
+  const tl = $('#trip-log'); if (tl) tl.addEventListener('click', () => { ui.tab = 'more'; ui.edit = 'new'; $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === 'more' ? 'true' : 'false')); render(); $('#log-form').scrollIntoView(); $('#lg-date').focus(); });
+  const gt = $('#gps-toggle'); if (gt) gt.addEventListener('click', gpsToggle);
+  const gr = $('#gauge-refresh'); if (gr) gr.addEventListener('click', () => refreshGauge(true));
+  if (ui.tab === 'levels') drawChart();
+  const ln = $('#log-new'); if (ln) ln.addEventListener('click', () => { ui.edit = 'new'; render(); $('#lg-date').focus(); });
+  $$('[data-log]').forEach(b => b.addEventListener('click', () => { ui.edit = b.dataset.log; render(); $('#lg-date').focus(); }));
+  const ls = $('#lg-save'); if (ls) ls.addEventListener('click', () => {
+    const list = myLog(); const rec = { id: ls.dataset.id || newId('log-'), date: $('#lg-date').value || new Date().toISOString().slice(0, 10), put: $('#lg-put').value, take: $('#lg-take').value,
+      cfs: $('#lg-cfs').value ? +$('#lg-cfs').value : null, ft: $('#lg-ft').value ? +$('#lg-ft').value : null, stars: +$('#lg-stars').value, note: $('#lg-note').value.trim(), appVersion: APP_VERSION };
+    const i = list.findIndex(x => x.id === rec.id); if (i >= 0) list[i] = rec; else list.push(rec);
+    if (!store(LOG_KEY, list)) { toast('Could not save: this browser\'s storage is full or blocked.'); return; }
+    ui.edit = null; render(); toast('Trip saved'); });
+  const lc = $('#lg-cancel'); if (lc) lc.addEventListener('click', () => { ui.edit = null; render(); });
+  const ld = $('#lg-del'); if (ld) ld.addEventListener('click', () => { if (!confirm('Delete this trip from your log?')) return; store(LOG_KEY, myLog().filter(x => x.id !== ld.dataset.id)); ui.edit = null; render(); });
+  const bk = $('#backup'); if (bk) bk.addEventListener('click', backup);
+  const rs = $('#restore'); if (rs) rs.addEventListener('click', () => $('#restore-file').click());
+  const th = $('#theme-row'); if (th) th.addEventListener('click', themeCycle);
+  if ($('#offline-area')) renderOffline();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.card && $('#back')) $('#back').click(); });
+
+// ── PHONE SHEET ──────────────────────────────────────────────────────────────
+function sheetSize(s) { const p = $('#panel'); if (window.innerWidth >= 900) return; p.dataset.size = s; $('#sheet-handle').setAttribute('aria-label', s === 'full' ? 'Make the guide panel smaller' : 'Make the guide panel larger'); setTimeout(() => map.invalidateSize(), 250); }
+let sheetDragged = false;
+$('#sheet-handle').addEventListener('click', () => { if (sheetDragged) { sheetDragged = false; return; } const s = $('#panel').dataset.size; sheetSize(s === 'small' ? 'mid' : s === 'mid' ? 'full' : 'small'); });
+(function dragSheet() {
+  const h = $('#sheet-handle'); let y0 = null;
+  h.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  h.addEventListener('touchend', e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; const s = $('#panel').dataset.size;
+    if (Math.abs(dy) > 40) sheetDragged = true;
+    if (dy < -40) sheetSize(s === 'small' ? 'mid' : 'full'); else if (dy > 40) sheetSize(s === 'full' ? 'mid' : 'small'); });
+})();
+window.addEventListener('resize', () => map.invalidateSize());
+
+// ── OFFLINE: the service worker and saved river maps ─────────────────────────
+const offline = { supported: 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'), status: null, busy: false, done: 0, total: 0, failed: 0 };
+const SAVE_ZOOMS = [12, 13, 14, 15];
+function swAsk(msg, onMessage) {
+  return new Promise(resolve => {
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller; if (!sw) { resolve(null); return; }
+    const ch = new MessageChannel();
+    ch.port1.onmessage = e => { if (onMessage) onMessage(e.data); if (/^(DONE|CLEARED|STATUS|PAGE_SAVED)$/.test(e.data.type)) resolve(e.data); };
+    sw.postMessage(msg, [ch.port2]);
+  });
+}
+async function refreshOfflineStatus() { if (offline.supported) offline.status = await swAsk({ type: 'STATUS' }); renderOffline(); }
+function tileUrl(key, z, x, y) { const b = BASES[key]; const subs = b.sub || ''; return b.url.replace('{s}', subs ? subs[Math.abs(x + y) % subs.length] : '').replace('{z}', z).replace('{x}', x).replace('{y}', y); }
+function riverTileUrls(key) {
+  const b = L.latLngBounds(POINTS.filter(p => p.cat !== 'town' || p.id === 't11').map(p => [p.lat, p.lng])).pad(0.04);
+  const urls = new Set();
+  SAVE_ZOOMS.forEach(z => { const nw = map.project(b.getNorthWest(), z).divideBy(256).floor(), se = map.project(b.getSouthEast(), z).divideBy(256).floor();
+    for (let x = nw.x; x <= se.x; x++) for (let y = nw.y; y <= se.y; y++) urls.add(tileUrl(key, z, x, y)); });
+  return [...urls];
+}
+function renderOffline() {
+  const el = $('#offline-area'); if (!el) return;
+  if (!offline.supported) { el.innerHTML = `<p class="note"><b>Offline mode needs the guide's web address.</b> ${location.protocol === 'file:' ? 'This copy was opened as a file.' : 'This browser does not support it.'} Open <a href="https://beneathtrees.org/French_Broad_Section_10/" target="_blank" rel="noopener">beneathtrees.org/French_Broad_Section_10 ↗</a> with a connection to save it on this device.</p>`; return; }
+  const st = offline.status, ready = st && st.pageSaved, n = st ? st.tileCount : 0;
+  el.innerHTML = `<p class="note"><b>${ready ? 'This guide works offline on this device.' : 'Getting ready for offline use…'}</b> ${ready ? (n ? n.toLocaleString() + ' map tiles saved.' : 'Save the river maps so the map shows too.') : 'Keep this open for a moment with a connection.'}</p>
+    <div class="btn-row"><button type="button" class="btn" id="off-river" data-base="${baseKey}"${offline.busy ? ' disabled' : ''}>Save ${BASES[baseKey].label.toLowerCase()} river maps (about ${riverTileUrls(baseKey).length} tiles)</button>
+    ${n ? `<button type="button" class="btn danger" id="off-clear"${offline.busy ? ' disabled' : ''}>Clear saved maps</button>` : ''}</div>
+    <p class="note">Switch the map to ${baseKey === 'topo' ? 'satellite' : 'topo'} (layers button) to save that style too.</p>
+    <p class="note" id="off-label" aria-live="polite">${offline.busy ? `Saving map tiles: ${offline.done} of ${offline.total}` : offline.total ? `Saved ${offline.total - offline.failed} of ${offline.total} map tiles${offline.failed ? ` (${offline.failed} could not be reached; try again with a better signal)` : ''}.` : ''}</p>`;
+  const r = $('#off-river'); if (r) r.addEventListener('click', () => saveRiverMaps(r.dataset.base));
+  const c = $('#off-clear'); if (c) c.addEventListener('click', clearMaps);
+}
+async function saveRiverMaps(key) {
+  if (!navigator.serviceWorker.controller) { toast('Offline mode is still getting ready. Try again in a moment.'); return; }
+  const urls = riverTileUrls(key); offline.busy = true; offline.done = 0; offline.total = urls.length; offline.failed = 0; renderOffline();
+  await swAsk({ type: 'CACHE_TILES', urls }, m => { if (m.type === 'PROGRESS' || m.type === 'DONE') { offline.done = m.done; offline.total = m.total; offline.failed = m.failed; } const lab = $('#off-label'); if (lab && m.type === 'PROGRESS') lab.textContent = `Saving map tiles: ${m.done} of ${m.total}`; });
+  offline.busy = false; toast(offline.failed ? `Saved the river maps, except ${offline.failed} tiles that could not be reached` : 'Saved the river maps for offline use'); refreshOfflineStatus();
+}
+async function clearMaps() { if (!confirm('Clear the saved river maps from this device? Your pins and log are not affected.')) return; await swAsk({ type: 'CLEAR_TILES' }); offline.total = 0; toast('Saved maps cleared'); refreshOfflineStatus(); }
+if (offline.supported) {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    const go = () => swAsk({ type: 'CACHE_PAGE' }).then(refreshOfflineStatus);
+    if (navigator.serviceWorker.controller) go(); else navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+  }).catch(() => { offline.supported = false; renderOffline(); });
+}
+window.addEventListener('offline', () => toast('You are offline. Cards, your pins and log, and saved maps still work.'));
+window.addEventListener('online', () => { toast('Back online'); refreshGauge(true); });
+
+// ── THEME: Dark (default) → Light → Auto. themePref/themeApply live in the page head. ──
+const THEME_NAMES = { dark: 'Dark', light: 'Light', auto: 'Auto' };
+function themePaint() {
+  const c = themePref();
+  $$('#theme-btn .theme-ic').forEach(el => { el.hidden = el.dataset.ic !== (c === 'dark' ? 'moon' : c === 'light' ? 'sun' : 'auto'); });
+  $('#theme-btn').setAttribute('aria-label', 'Theme: ' + THEME_NAMES[c] + '. Change theme');
+  const row = $('#theme-row'); if (row) row.textContent = 'Theme: ' + THEME_NAMES[c];
+}
+function themeCycle() {
+  const c = themePref(), n = c === 'dark' ? 'light' : c === 'light' ? 'auto' : 'dark';
+  try { localStorage.setItem(THEME_KEY, n); } catch (e) { /* storage blocked: the theme still changes for this visit */ }
+  themeApply(); themePaint(); if (ui.tab === 'levels') drawChart();
+  toast('Theme: ' + THEME_NAMES[n] + (n === 'auto' ? ' (follows your device)' : ''));
+}
+$('#theme-btn').addEventListener('click', themeCycle);
+if (window.matchMedia) { const mq = window.matchMedia('(prefers-color-scheme: dark)'); const f = () => themeApply(); if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); }
+
+// ── START ────────────────────────────────────────────────────────────────────
+themePaint(); syncMarkers(); render(); paintGauge(); refreshGauge(false);
+window.FB = { setTab, openCard, riverMileAt, tripInfo, riverTileUrls, get gauge() { return gauge; } };
+</script>
+</body>
+</html>
